@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_settings.dart';
 import '../../core/i18n.dart';
-import '../../widgets/floating_nav_bar.dart';
+import '../../widgets/app_nav_bar.dart';
 
 /// Kerangka area pemilik dengan navigasi bawah.
 class OwnerShell extends StatelessWidget {
@@ -18,43 +18,43 @@ class OwnerShell extends StatelessWidget {
     context.watch<AppSettings>();
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: FloatingNavBar(
+      bottomNavigationBar: AppNavBar(
         currentIndex: navigationShell.currentIndex,
-        onSelect: (index) {
+        onTap: (index) {
           navigationShell.goBranch(
             index,
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: [
-          FloatingNavItem(
+        items: [
+          AppNavItem(
             icon: Icons.space_dashboard_outlined,
-            selectedIcon: Icons.space_dashboard,
+            activeIcon: Icons.space_dashboard,
             label: I18n.t('nav.dashboard'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.apartment_outlined,
-            selectedIcon: Icons.apartment,
+            activeIcon: Icons.apartment,
             label: I18n.t('nav.properties'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.event_note_outlined,
-            selectedIcon: Icons.event_note,
+            activeIcon: Icons.event_note,
             label: I18n.t('nav.bookings'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.payments_outlined,
-            selectedIcon: Icons.payments,
+            activeIcon: Icons.payments,
             label: I18n.t('nav.payments'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.chat_bubble_outline,
-            selectedIcon: Icons.chat_bubble,
-            label: 'Chat',
+            activeIcon: Icons.chat_bubble,
+            label: I18n.t('nav.chat'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.person_outline,
-            selectedIcon: Icons.person,
+            activeIcon: Icons.person,
             label: I18n.t('nav.profile'),
           ),
         ],

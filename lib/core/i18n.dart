@@ -32,6 +32,7 @@ class I18n {
     // Navigasi penyewa
     'nav.explore': ('Jelajah', 'Explore'),
     'nav.bookings': ('Booking', 'Bookings'),
+    'nav.chat': ('Chat', 'Chat'),
     'nav.reports': ('Laporan', 'Reports'),
     'nav.profile': ('Profil', 'Profile'),
     // Navigasi pemilik

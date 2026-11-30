@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_settings.dart';
 import '../../core/i18n.dart';
-import '../../widgets/floating_nav_bar.dart';
+import '../../widgets/app_nav_bar.dart';
 
 /// Kerangka area penyewa: navigasi bawah tetap terlihat di semua tab.
 class TenantShell extends StatelessWidget {
@@ -19,39 +19,39 @@ class TenantShell extends StatelessWidget {
     context.watch<AppSettings>();
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: FloatingNavBar(
+      bottomNavigationBar: AppNavBar(
         currentIndex: navigationShell.currentIndex,
-        onSelect: (index) {
+        onTap: (index) {
           // goBranch mempertahankan tumpukan halaman tiap tab.
           navigationShell.goBranch(
             index,
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: [
-          FloatingNavItem(
+        items: [
+          AppNavItem(
             icon: Icons.explore_outlined,
-            selectedIcon: Icons.explore,
+            activeIcon: Icons.explore,
             label: I18n.t('nav.explore'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.receipt_long_outlined,
-            selectedIcon: Icons.receipt_long,
+            activeIcon: Icons.receipt_long,
             label: I18n.t('nav.bookings'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.build_outlined,
-            selectedIcon: Icons.build,
+            activeIcon: Icons.build,
             label: I18n.t('nav.reports'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.chat_bubble_outline,
-            selectedIcon: Icons.chat_bubble,
-            label: 'Chat',
+            activeIcon: Icons.chat_bubble,
+            label: I18n.t('nav.chat'),
           ),
-          FloatingNavItem(
+          AppNavItem(
             icon: Icons.person_outline,
-            selectedIcon: Icons.person,
+            activeIcon: Icons.person,
             label: I18n.t('nav.profile'),
           ),
         ],
