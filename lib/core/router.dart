@@ -9,6 +9,7 @@ import '../screens/admin/admin_dashboard_screen.dart';
 import '../screens/admin/admin_properties_screen.dart';
 import '../screens/admin/admin_shell.dart';
 import '../screens/admin/admin_users_screen.dart';
+import '../screens/auth/landing_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/owner/owner_bookings_screen.dart';
@@ -43,7 +44,9 @@ String? _guard(BuildContext context, GoRouterState state) {
 
   if (auth.status == AuthStatus.checking) return null;
 
-  final isAuthPage = location == '/login' || location == '/register';
+  final isAuthPage = location == '/' ||
+      location == '/login' ||
+      location == '/register';
 
   if (!auth.isLoggedIn) {
     if (isAuthPage) return null;
@@ -68,12 +71,16 @@ String? _guard(BuildContext context, GoRouterState state) {
 
 GoRouter buildRouter(AuthProvider auth) {
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/',
     // Tanpa ini, auto-logout (401) mengubah status login tanpa memindahkan
     // layar, sehingga pengguna tetap melihat halaman yang butuh token.
     refreshListenable: auth,
     redirect: (context, state) => _guard(context, state),
     routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const LandingScreen(),
+      ),
       GoRoute(
         path: '/login',
         builder: (context, state) => LoginScreen(

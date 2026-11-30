@@ -113,7 +113,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!confirmed || !mounted) return;
 
     await context.read<AuthProvider>().logout();
-    if (mounted) context.go('/login');
+    if (mounted) context.go('/');
   }
 
   @override
