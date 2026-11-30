@@ -12,6 +12,7 @@ import '../screens/admin/admin_users_screen.dart';
 import '../screens/auth/landing_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
+import '../screens/auth/splash_screen.dart';
 import '../screens/owner/owner_bookings_screen.dart';
 import '../screens/owner/owner_dashboard_screen.dart';
 import '../screens/owner/owner_maintenance_screen.dart';
@@ -44,9 +45,12 @@ String? _guard(BuildContext context, GoRouterState state) {
 
   if (auth.status == AuthStatus.checking) return null;
 
-  final isAuthPage = location == '/' ||
-      location == '/login' ||
-      location == '/register';
+  // Splash dan halaman sambutan diputar dulu, baik untuk pengguna baru
+  // maupun yang sudah login. Splash menuju ke landing setelah selesai;
+  // dari landing, tombol Mulai yang meneruskan ke login/beranda peran.
+  if (location == '/splash' || location == '/') return null;
+
+  final isAuthPage = location == '/login' || location == '/register';
 
   if (!auth.isLoggedIn) {
     if (isAuthPage) return null;
@@ -71,12 +75,16 @@ String? _guard(BuildContext context, GoRouterState state) {
 
 GoRouter buildRouter(AuthProvider auth) {
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: '/splash',
     // Tanpa ini, auto-logout (401) mengubah status login tanpa memindahkan
     // layar, sehingga pengguna tetap melihat halaman yang butuh token.
     refreshListenable: auth,
     redirect: (context, state) => _guard(context, state),
     routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: '/',
         builder: (context, state) => const LandingScreen(),
