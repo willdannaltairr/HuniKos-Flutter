@@ -75,6 +75,8 @@ flutter:
     - assets/images/landing_house.jpg
     - assets/images/onboarding_keys.jpg
     - assets/images/onboarding_room.jpg
+    - assets/images/logo_green.png
+    - assets/images/logo_white.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
