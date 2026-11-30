@@ -56,7 +56,7 @@ berupa alamat HTTPS dan bisa langsung dimuat dari perangkat mana pun.
 ## Build APK rilis
 
 ```bash
-flutter build apk --release --dart-define=API_BASE_URL=https://<nama-project>.vercel.app
+flutter build apk --release --dart-define=API_BASE_URL=https://hunikosbackend.vercel.app
 ```
 
 Build rilis tidak mengizinkan HTTP biasa; gunakan URL HTTPS (Vercel sudah menyediakannya).
