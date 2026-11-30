@@ -297,7 +297,7 @@ class _FilterButton extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Material(
-          color: AppColors.ink,
+          color: AppColors.brand,
           shape: const CircleBorder(),
           child: InkWell(
             onTap: onTap,
@@ -317,7 +317,7 @@ class _FilterButton extends StatelessWidget {
               padding: const EdgeInsets.all(4),
               constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
               decoration: BoxDecoration(
-                color: AppColors.rose,
+                color: AppColors.brand,
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 1.5),
               ),
@@ -352,7 +352,7 @@ class _TypeChip extends StatelessWidget {
     final fg = selected ? AppColors.onButton : AppColors.ink;
 
     return Material(
-      color: selected ? AppColors.ink : AppColors.paper,
+      color: selected ? AppColors.brand : AppColors.paper,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -362,7 +362,7 @@ class _TypeChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected ? AppColors.ink : AppColors.border,
+              color: selected ? AppColors.brand : AppColors.border,
             ),
           ),
           child: Row(

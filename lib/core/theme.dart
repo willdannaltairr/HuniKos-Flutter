@@ -109,8 +109,8 @@ const _darkPalette = _Palette(
   goldSoft: Color(0xFF205C49),
   goldDeep: Color(0xFFFFFFFF),
   rose: Color(0xFF7FD8A8),
-  buttonBg: Color(0xFFFFFFFF),
-  onButton: Color(0xFF18483A),
+  buttonBg: Color(0xFF2E6B54),
+  onButton: Colors.white,
   navBar: Color(0xFF0E2E25),
 );
 
@@ -155,6 +155,7 @@ class AppColors {
   /// Hijau merek. Konstan di kedua mode supaya logo dan latar Splash konsisten.
   static const Color brand = Color(0xFF18483A);
   static const Color brandDeep = Color(0xFF0E2E25);
+  static const Color brandDanger = Color(0xFFB91C1C);
 
   // Nama lama tetap ada supaya layar yang sudah ada tidak perlu diubah.
   static Color get navy => ink;

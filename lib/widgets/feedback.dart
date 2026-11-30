@@ -108,11 +108,11 @@ Future<({bool confirmed, String note})> showDecisionDialog(
 
 /// SnackBar seragam supaya pesan sukses dan gagal selalu terlihat sama.
 void showSuccess(BuildContext context, String message) {
-  _show(context, message, AppColors.successText);
+  _show(context, message, AppColors.brand);
 }
 
 void showError(BuildContext context, String message) {
-  _show(context, message, AppColors.dangerText);
+  _show(context, message, AppColors.brandDanger);
 }
 
 void _show(BuildContext context, String message, Color color) {

@@ -229,7 +229,7 @@ class _ProfileHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF4527A0), Color(0xFF7B3FE4)],
+          colors: [AppColors.brandDeep, AppColors.brand],
         ),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
       ),
@@ -277,7 +277,7 @@ class _ProfileHeader extends StatelessWidget {
                         onTap: onChangePhoto,
                         child: const Padding(
                           padding: EdgeInsets.all(7),
-                          child: Icon(Icons.edit_outlined, size: 15, color: Color(0xFF4527A0)),
+                          child: Icon(Icons.edit_outlined, size: 15, color: AppColors.brand),
                         ),
                       ),
                     ),
@@ -464,7 +464,7 @@ class _Avatar extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           initials,
-          style: AppFonts.title(26, weight: FontWeight.w700, color: Color(0xFF4527A0)),
+          style: AppFonts.title(26, weight: FontWeight.w700, color: AppColors.brand),
         ),
       );
     }

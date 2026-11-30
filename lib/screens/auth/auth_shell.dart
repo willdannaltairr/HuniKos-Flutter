@@ -177,7 +177,7 @@ class _Leading extends StatelessWidget {
           child: const AppLogo(size: 19, inverted: true),
         ),
         const SizedBox(width: 9),
-        Text('HuniKos', style: AppFonts.title(15, weight: FontWeight.w700, color: Colors.white)),
+        Text(I18n.t('landing.brand'), style: AppFonts.title(15, weight: FontWeight.w700, color: Colors.white)),
       ],
     );
   }

@@ -21,6 +21,7 @@ class AppLogo extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
+      semanticLabel: 'Logo HuniKos',
     );
   }
 }

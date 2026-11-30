@@ -62,9 +62,9 @@ class MidtransPayment {
         merchantBaseUrl: AppConfig.baseUrl,
         enableLog: kDebugMode,
         colorTheme: ColorTheme(
-          colorPrimary: AppColors.gold,
-          colorPrimaryDark: AppColors.goldDeep,
-          colorSecondary: AppColors.navy,
+          colorPrimary: AppColors.brand,
+          colorPrimaryDark: AppColors.brandDeep,
+          colorSecondary: AppColors.brand,
         ),
       ),
     );

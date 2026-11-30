@@ -92,7 +92,8 @@ class _MapPin extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.ink,
+        // Hijau merek konstan: cincin dan ikon putih tetap terbaca di dua mode.
+        color: AppColors.brand,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 3),
         boxShadow: const [

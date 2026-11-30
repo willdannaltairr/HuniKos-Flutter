@@ -66,7 +66,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [AppColors.goldDeep, AppColors.gold],
+                            // Hijau merek konstan supaya teks putih tetap
+                            // terbaca juga saat mode gelap aktif.
+                            colors: [AppColors.brandDeep, AppColors.brand],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),

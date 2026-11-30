@@ -274,7 +274,7 @@ class _Gallery extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.ink.withValues(alpha: 0.72),
+                  color: AppColors.brand.withValues(alpha: 0.86),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -317,7 +317,7 @@ class _GlassButton extends StatelessWidget {
           child: SizedBox(
             width: 38,
             height: 38,
-            child: Icon(icon, size: 18, color: AppColors.ink),
+            child: Icon(icon, size: 18, color: AppColors.brand),
           ),
         ),
       ),
