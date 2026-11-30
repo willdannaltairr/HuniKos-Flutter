@@ -18,6 +18,20 @@ sewa aktif, pemilik melihat pendapatan bulan ini dan jumlah pembayaran menunggu,
 jumlah pengguna dan properti menunggu verifikasi. Di halaman yang sama tersedia tombol untuk
 mengganti mode gelap/terang dan bahasa Indonesia/Inggris; pilihannya tersimpan di perangkat.
 
+## Identitas visual
+
+Warna merek hijau `#18483A` dipakai di seluruh aplikasi, dengan dua varian logo yang
+mengikuti mode yang dipilih pengguna:
+
+| Mode | Latar | Logo |
+|---|---|---|
+| Terang | Putih | Hijau (`assets/images/logo_green.png`) |
+| Gelap | Hijau | Putih (`assets/images/logo_white.png`) |
+
+Logo muncul di splash, halaman sambutan, kepala halaman masuk/daftar, kartu properti tanpa
+foto, serta ikon aplikasi Android dan web. Widget bersama `lib/widgets/app_logo.dart` memilih
+versi logo berdasarkan brightness tema, sehingga perubahan mode langsung terlihat.
+
 Bilah cari di beranda membuka halaman pencarian penuh dengan kolom cari, chip tipe kos, filter,
 dan hasil bertahap.
 
