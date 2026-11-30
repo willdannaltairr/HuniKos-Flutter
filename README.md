@@ -127,3 +127,7 @@ Foto latar halaman login dan register: Photo by Max Vakhtbovych on Pexels
 
 Foto halaman depan: Photo by Damir K on Pexels
 (`assets/images/landing_house.jpg`), dipakai sesuai lisensi Pexels.
+
+Foto slide pengenalan: Photo by Alena Darmel on Pexels
+(`assets/images/onboarding_keys.jpg`) dan Photo by Ksenia Chernaya on Pexels
+(`assets/images/onboarding_room.jpg`), dipakai sesuai lisensi Pexels.
