@@ -4,15 +4,19 @@ import 'package:provider/provider.dart';
 
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../models/property.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
-import '../../widgets/network_image_view.dart';
-import '../../widgets/property_card.dart';
+import '../../widgets/home_hero_header.dart';
+import '../../widgets/home_property_tile.dart';
 import '../../widgets/state_views.dart';
 import 'explore_filter_sheet.dart';
 import 'search_sheet.dart';
 
 /// Beranda pencarian kos untuk penyewa, dipakai di dalam shell.
+///
+/// Foto kepala penuh lebar, dua deretan kartu horizontal, dan favorit yang
+/// disimpan lokal (kontrak API belum menyediakan endpoint favorit).
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 
@@ -22,17 +26,11 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   final _scrollController = ScrollController();
+  final Set<String> _favorites = {};
 
-  /// Foto kepala beranda diambil sekali dari hasil pertama, lalu dibiarkan.
-  /// Kalau ikut hasil pencarian, gambarnya berganti setiap kali mengetik.
+  /// Foto kepala diambil sekali dari hasil pertama agar tidak berganti
+  /// setiap kali pengguna mengetik di pencarian.
   String? _heroCover;
-
-  static const _quickTypes = [
-    (value: null, key: 'explore.all', icon: Icons.auto_awesome_outlined),
-    (value: 'putra', key: 'explore.male', icon: Icons.male_rounded),
-    (value: 'putri', key: 'explore.female', icon: Icons.female_rounded),
-    (value: 'campur', key: 'explore.mixed', icon: Icons.people_alt_outlined),
-  ];
 
   @override
   void initState() {
@@ -72,22 +70,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (result != null) catalog.applyFilter(result);
   }
 
-  void _selectType(String? type) {
-    final catalog = context.read<CatalogProvider>();
-    catalog.applyFilter(
-      type == null
-          ? catalog.filter.copyWith(clearType: true)
-          : catalog.filter.copyWith(type: type),
-    );
+  void _toggleFavorite(String id) {
+    setState(() {
+      if (!_favorites.remove(id)) _favorites.add(id);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final catalog = context.watch<CatalogProvider>();
     final auth = context.watch<AuthProvider>();
-    final firstName = auth.user?.fullName.split(' ').first ?? 'Pencari kos';
+    final user = auth.user;
+    final firstName = user?.fullName.split(' ').first ?? 'Pencari kos';
 
-    // Disimpan sekali supaya kepala beranda tidak ikut berubah tiap pencarian.
     if (_heroCover == null && catalog.items.isNotEmpty) {
       _heroCover = catalog.items.first.coverImageUrl;
     }
@@ -95,355 +90,130 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: _HeroHeader(
-                firstName: firstName,
-                coverUrl: _heroCover,
-                search: _SearchPill(
+        child: RefreshIndicator(
+          onRefresh: catalog.refresh,
+          child: CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverToBoxAdapter(
+                child: HomeHeroHeader(
+                  firstName: firstName,
+                  city: catalog.filter.city,
+                  coverUrl: _heroCover,
                   query: catalog.query,
-                  onTap: () => SearchSheet.open(context, catalog.query),
-                  onFilter: _openFilter,
                   filterCount: catalog.filter.activeCount,
+                  avatarUrl: user?.avatarUrl,
+                  initials: user?.initials ?? '?',
+                  onSearch: () => SearchSheet.open(context, catalog.query),
+                  onFilter: _openFilter,
+                  onProfile: () => context.push('/tenant/profile'),
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: _quickTypes.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final item = _quickTypes[index];
-                  return _TypeChip(
-                    label: I18n.t(item.key),
-                    icon: item.icon,
-                    selected: catalog.filter.type == item.value,
-                    onTap: () => _selectType(item.value),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 6),
-            Expanded(child: _buildBody(catalog)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBody(CatalogProvider catalog) {
-    if (catalog.loading && catalog.items.isEmpty) {
-      return LoadingView(message: I18n.t('explore.loading'));
-    }
-    if (catalog.error != null && catalog.items.isEmpty) {
-      return ErrorState(message: catalog.error!, onRetry: () => catalog.search());
-    }
-    if (catalog.items.isEmpty) {
-      return EmptyState(
-        title: I18n.t('explore.emptyTitle'),
-        description: I18n.t('explore.emptyDesc'),
-        icon: Icons.search_off,
-        action: catalog.filter.isActive
-            ? OutlinedButton(
-                onPressed: catalog.resetFilter,
-                child: Text(I18n.t('explore.clearFilter')),
-              )
-            : null,
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: catalog.refresh,
-      child: ListView.separated(
-        controller: _scrollController,
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-        // Satu baris tambahan di awal untuk judul bagian.
-        itemCount: catalog.items.length + 1 + (catalog.hasMore ? 1 : 0),
-        separatorBuilder: (_, _) => const SizedBox(height: 24),
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return Row(
-              children: [
-                Expanded(
-                  child: Text(I18n.t('explore.relevant'),
-                      style: AppFonts.title(19, weight: FontWeight.w700)),
-                ),
-                if (catalog.loading)
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-              ],
-            );
-          }
-
-          final itemIndex = index - 1;
-          if (itemIndex >= catalog.items.length) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Center(
-                child: catalog.loadingMore
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.4),
-                      )
-                    : OutlinedButton(
-                        onPressed: catalog.loadMore,
-                        child: Text(I18n.t('explore.loadMore')),
-                      ),
-              ),
-            );
-          }
-
-          final property = catalog.items[itemIndex];
-          return PropertyCard(
-            property: property,
-            onTap: () => context.push('/properties/${property.id}'),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Kolom pencarian berbentuk pil dengan bayangan tipis, seperti bilah cari
-/// pada aplikasi perjalanan.
-class _SearchPill extends StatelessWidget {
-  const _SearchPill({
-    required this.query,
-    required this.onTap,
-    required this.onFilter,
-    required this.filterCount,
-  });
-
-  final String query;
-  final VoidCallback onTap;
-  final VoidCallback onFilter;
-  final int filterCount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: const [
-          BoxShadow(color: Color(0x1F000000), blurRadius: 20, offset: Offset(0, 8)),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(999),
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(999),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
-                  child: Row(
-                    children: [
-                      Icon(Icons.search_rounded, size: 21, color: AppColors.ink),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          query.isEmpty ? I18n.t('search.hint') : query,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppFonts.label(
-                            14,
-                            weight: FontWeight.w500,
-                            color: query.isEmpty
-                                ? AppColors.navy.withValues(alpha: 0.55)
-                                : AppColors.navy,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: _FilterButton(count: filterCount, onTap: onFilter),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Tombol filter bulat dengan penanda jumlah filter aktif.
-class _FilterButton extends StatelessWidget {
-  const _FilterButton({required this.count, required this.onTap});
-
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Material(
-          color: AppColors.brand,
-          shape: const CircleBorder(),
-          child: InkWell(
-            onTap: onTap,
-            customBorder: const CircleBorder(),
-            child: const SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(Icons.tune_rounded, size: 19, color: Colors.white),
-            ),
-          ),
-        ),
-        if (count > 0)
-          Positioned(
-            right: -2,
-            top: -2,
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-              decoration: BoxDecoration(
-                color: AppColors.brand,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
-              ),
-              child: Text(
-                '$count',
-                textAlign: TextAlign.center,
-                style: AppFonts.label(9.5, weight: FontWeight.w800, color: Colors.white),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Chip kategori dengan ikon; versi terpilih berwarna navy penuh.
-class _TypeChip extends StatelessWidget {
-  const _TypeChip({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = selected ? AppColors.onButton : AppColors.ink;
-
-    return Material(
-      color: selected ? AppColors.brand : AppColors.paper,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: selected ? AppColors.brand : AppColors.border,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: fg),
-              const SizedBox(width: 6),
-              Text(label, style: AppFonts.label(12.5, weight: FontWeight.w600, color: fg)),
+              ..._content(catalog),
             ],
           ),
         ),
       ),
     );
   }
-}
 
-/// Kepala beranda bergaya aplikasi perjalanan: foto besar bersudut bulat,
-/// sapaan putih di atasnya, dan bilah cari yang menempel di bawah foto.
-class _HeroHeader extends StatelessWidget {
-  const _HeroHeader({
-    required this.firstName,
-    required this.coverUrl,
-    required this.search,
-  });
-
-  final String firstName;
-  final String? coverUrl;
-  final Widget search;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: AspectRatio(
-            aspectRatio: 16 / 11,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                NetworkImageView(url: coverUrl, borderRadius: 0),
-                // Lapisan gelap supaya teks putih tetap terbaca di foto apa pun.
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x66000000), Color(0x00000000), Color(0x99000000)],
-                      stops: [0.0, 0.45, 1.0],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        I18n.t('explore.greeting', {'name': firstName}),
-                        style: AppFonts.label(
-                          12.5,
-                          weight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.88),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        I18n.t('explore.heroTitle'),
-                        style: AppFonts.title(24, weight: FontWeight.w700, color: Colors.white)
-                            .copyWith(height: 1.18),
-                      ),
-                      const Spacer(),
-                      search,
-                    ],
-                  ),
-                ),
-              ],
-            ),
+  List<Widget> _content(CatalogProvider catalog) {
+    if (catalog.loading && catalog.items.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: LoadingView(message: I18n.t('explore.loading')),
+        ),
+      ];
+    }
+    if (catalog.error != null && catalog.items.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: ErrorState(message: catalog.error!, onRetry: catalog.search),
+        ),
+      ];
+    }
+    if (catalog.items.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: EmptyState(
+            title: I18n.t('explore.emptyTitle'),
+            description: I18n.t('explore.emptyDesc'),
+            icon: Icons.search_off,
+            action: catalog.filter.isActive
+                ? OutlinedButton(
+                    onPressed: catalog.resetFilter,
+                    child: Text(I18n.t('explore.clearFilter')),
+                  )
+                : null,
           ),
         ),
-      ],
+      ];
+    }
+
+    final width = MediaQuery.sizeOf(context).width;
+    final tileWidth = width < 360 ? 164.0 : 188.0;
+    final discover = catalog.items.reversed.toList();
+
+    return [
+      SliverToBoxAdapter(child: _sectionTitle(I18n.t('explore.relevant'))),
+      SliverToBoxAdapter(child: _row(catalog.items, tileWidth)),
+      SliverToBoxAdapter(child: _sectionTitle(I18n.t('explore.discover'))),
+      SliverToBoxAdapter(child: _row(discover, tileWidth)),
+      SliverToBoxAdapter(child: _loadMore(catalog)),
+      const SliverToBoxAdapter(child: SizedBox(height: 28)),
+    ];
+  }
+
+  Widget _sectionTitle(String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+      child: Text(label, style: AppFonts.title(19, weight: FontWeight.w700)),
+    );
+  }
+
+  Widget _row(List<PropertyItem> items, double tileWidth) {
+    return SizedBox(
+      // Foto kartu berasio 0.74 dari lebar, ditambah padding dan empat
+      // baris teks di bawahnya.
+      height: tileWidth * 0.74 + 84,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final property = items[index];
+          return HomePropertyTile(
+            property: property,
+            width: tileWidth,
+            isFavorite: _favorites.contains(property.id),
+            onFavoriteTap: () => _toggleFavorite(property.id),
+            onTap: () => context.push('/properties/${property.id}'),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _loadMore(CatalogProvider catalog) {
+    if (!catalog.hasMore) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+      child: Center(
+        child: catalog.loadingMore
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.4),
+              )
+            : OutlinedButton(
+                onPressed: catalog.loadMore,
+                child: Text(I18n.t('explore.loadMore')),
+              ),
+      ),
     );
   }
 }

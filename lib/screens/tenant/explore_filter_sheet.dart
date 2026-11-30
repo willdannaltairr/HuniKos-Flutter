@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/formatters.dart';
+import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../providers/catalog_provider.dart';
 
@@ -23,6 +24,7 @@ class _ExploreFilterSheetState extends State<ExploreFilterSheet> {
   late Set<String> _facilityIds;
   late bool _availableOnly;
   late String _sort;
+  String? _type;
 
   @override
   void initState() {
@@ -37,6 +39,7 @@ class _ExploreFilterSheetState extends State<ExploreFilterSheet> {
     _facilityIds = widget.current.facilityIds.toSet();
     _availableOnly = widget.current.availableOnly;
     _sort = widget.current.sort;
+    _type = widget.current.type;
   }
 
   @override
@@ -58,7 +61,7 @@ class _ExploreFilterSheetState extends State<ExploreFilterSheet> {
     Navigator.of(context).pop(
       PropertyFilter(
         city: _city.text.trim().isEmpty ? null : _city.text.trim(),
-        type: widget.current.type,
+        type: _type,
         minPrice: resolvedMin,
         maxPrice: resolvedMax,
         facilityIds: _facilityIds.toList(),
@@ -106,6 +109,7 @@ class _ExploreFilterSheetState extends State<ExploreFilterSheet> {
                     _minPrice.clear();
                     _maxPrice.clear();
                     setState(() {
+                      _type = null;
                       _facilityIds = {};
                       _availableOnly = false;
                       _sort = 'newest';
@@ -116,6 +120,19 @@ class _ExploreFilterSheetState extends State<ExploreFilterSheet> {
               ],
             ),
             const SizedBox(height: 12),
+            Text(I18n.t('explore.typeLabel'),
+                style: AppFonts.label(13, weight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                _typeChip(null, I18n.t('explore.all')),
+                _typeChip('putra', I18n.t('explore.male')),
+                _typeChip('putri', I18n.t('explore.female')),
+                _typeChip('campur', I18n.t('explore.mixed')),
+              ],
+            ),
+            const SizedBox(height: 14),
             TextField(
               controller: _city,
               decoration: const InputDecoration(
@@ -217,6 +234,14 @@ class _ExploreFilterSheetState extends State<ExploreFilterSheet> {
       label: Text(label),
       selected: _sort == value,
       onSelected: (_) => setState(() => _sort = value),
+    );
+  }
+
+  Widget _typeChip(String? value, String label) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: _type == value,
+      onSelected: (_) => setState(() => _type = value),
     );
   }
 }
