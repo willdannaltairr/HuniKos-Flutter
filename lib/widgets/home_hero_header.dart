@@ -33,23 +33,28 @@ class HomeHeroHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 280,
-      width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          _Photo(url: coverUrl),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xA6000000), Color(0x3D000000), Color(0xE6000000)],
-                stops: [0, 0.45, 1],
+    return ClipRRect(
+      // Sudut bawah melengkung mengikuti rujukan visual, bukan potongan lurus.
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      child: SizedBox(
+        height: 280,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _Photo(url: coverUrl),
+            // Scrim lembut supaya foto tetap terlihat; lapisan hitam pekat
+            // di bagian bawah sebelumnya tampak seperti pita hitam.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x99000000), Color(0x26000000), Color(0x8A000000)],
+                  stops: [0, 0.42, 1],
+                ),
               ),
             ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
             child: Column(
@@ -101,8 +106,9 @@ class HomeHeroHeader extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 class _Photo extends StatelessWidget {
