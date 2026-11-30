@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/api_exception.dart';
+import '../core/json_utils.dart';
 import '../models/booking.dart';
 import '../models/dashboard.dart';
 import '../models/maintenance.dart';
@@ -101,14 +102,17 @@ class OwnerProvider extends ChangeNotifier {
     }
   }
 
-  /// Null berarti berhasil; selain itu pesan yang siap ditampilkan.
-  Future<String?> createProperty(Map<String, dynamic> body) async {
+  /// Mengembalikan id properti baru untuk keperluan unggah foto.
+  /// [error] diisi pesan yang siap ditampilkan bila gagal.
+  Future<({String? id, String? error})> createProperty(
+    Map<String, dynamic> body,
+  ) async {
     try {
-      await _service.createProperty(body);
+      final created = await _service.createProperty(body);
       await loadProperties();
-      return null;
+      return (id: asString(created['id']), error: null);
     } on ApiException catch (error) {
-      return error.message;
+      return (id: null, error: error.message);
     }
   }
 

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config.dart';
+import '../../core/theme.dart';
 import '../../core/validators.dart';
 import '../../providers/owner_provider.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/image_picker_field.dart';
 
 /// Form tambah dan ubah properti. Satu layar untuk dua mode karena field
 /// dan validasinya sama.
@@ -32,8 +36,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   final _longitude = TextEditingController();
 
   String _type = 'campur';
+  List<XFile> _photos = [];
   bool _submitting = false;
   String? _error;
+
+  /// Terisi setelah properti berhasil dibuat. Menandainya mencegah create
+  /// ulang bila unggah foto gagal, yang akan membuat properti duplikat.
+  String? _createdId;
 
   @override
   void initState() {
@@ -66,6 +75,12 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   }
 
   Future<void> _submit() async {
+    // Properti sudah tersimpan, jadi tombolnya jadi Selesai dan tidak boleh
+    // memanggil create lagi meski unggah foto sebelumnya gagal.
+    if (_createdId != null && !widget.isEdit) {
+      if (mounted) context.pop(true);
+      return;
+    }
     if (!_formKey.currentState!.validate()) return;
 
     final hasLatitude = _latitude.text.trim().isNotEmpty;
@@ -93,9 +108,28 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
     body.removeWhere((_, value) => value == null);
 
     final provider = context.read<OwnerProvider>();
-    final error = widget.isEdit
-        ? await provider.updateProperty(widget.propertyId!, body)
-        : await provider.createProperty(body);
+    String? error;
+
+    if (widget.isEdit) {
+      error = await provider.updateProperty(widget.propertyId!, body);
+    } else {
+      final result = await provider.createProperty(body);
+      error = result.error;
+      if (error == null) {
+        // Tandai lebih dulu supaya kegagalan upload tidak memicu create ulang.
+        _createdId = result.id;
+        if (result.id == null) {
+          error = 'Properti tersimpan, tetapi foto belum bisa diunggah. '
+              'Buka detail properti untuk menambah foto.';
+        } else if (_photos.isNotEmpty) {
+          final uploadError = await provider.uploadImages(result.id!, _photos);
+          if (uploadError != null) {
+            error = 'Properti sudah tersimpan, tetapi foto gagal diunggah: '
+                '$uploadError. Buka detail properti untuk menambah foto.';
+          }
+        }
+      }
+    }
 
     if (!mounted) return;
     setState(() => _submitting = false);
@@ -177,7 +211,32 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
               validator: (value) =>
                   Validators.optionalTextLength(value, 'Aturan', max: 2000),
             ),
-            const SizedBox(height: 16),
+            if (widget.isEdit)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Text(
+                  'Foto kos dikelola di halaman detail properti.',
+                  style: AppFonts.label(11.5, color: AppColors.textSecondary),
+                ),
+              )
+            else ...[
+              Text('Foto kos', style: AppFonts.label(13, weight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(
+                'Maksimal ${AppConfig.maxImagesPerRequest} foto, jpg/png/webp, '
+                'tiap foto maksimal 2 MB. Foto pertama menjadi sampul kos.',
+                style: AppFonts.label(11.5, color: AppColors.textSecondary),
+              ),
+              const SizedBox(height: 8),
+              ImagePickerField(
+                label: 'Tambah foto kos',
+                multiple: true,
+                maxFiles: AppConfig.maxImagesPerRequest,
+                enabled: !_submitting && _createdId == null,
+                onPicked: (files) => setState(() => _photos = files),
+              ),
+              const SizedBox(height: 16),
+            ],
             const Text('Lokasi peta (opsional, isi keduanya atau kosongkan)',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -229,7 +288,13 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : Text(widget.isEdit ? 'Simpan perubahan' : 'Simpan properti'),
+                  : Text(
+                      widget.isEdit
+                          ? 'Simpan perubahan'
+                          : _createdId != null
+                              ? 'Selesai'
+                              : 'Simpan properti',
+                    ),
             ),
             if (widget.isEdit) ...[
               const SizedBox(height: 8),
