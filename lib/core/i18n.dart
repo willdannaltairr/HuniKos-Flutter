@@ -41,6 +41,13 @@ class I18n {
     // Navigasi admin
     'nav.verification': ('Verifikasi', 'Verification'),
     'nav.users': ('Pengguna', 'Users'),
+    // Halaman depan
+    'landing.brand': ('HuniKos', 'HuniKos'),
+    'landing.tagline': ('Rumah berikutnya menantimu', 'Your next home awaits'),
+    'landing.title': ('SELAMAT DATANG', 'WELCOME'),
+    'landing.subtitle1': ('Temukan ruang baru, merasa seperti di rumah.', 'Find your next space, feel at home.'),
+    'landing.subtitle2': ('Kenyamanan dan kemudahan dalam satu tempat.', 'Where comfort meets convenience.'),
+    'landing.getStarted': ('Mulai', 'Get started'),
     // Masuk dan daftar
     'auth.tabLogin': ('Masuk', 'Sign in'),
     'auth.tabRegister': ('Daftar', 'Sign up'),

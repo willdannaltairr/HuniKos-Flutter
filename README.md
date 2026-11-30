@@ -124,3 +124,6 @@ flutter test      # model, validator, dan formatter
 
 Foto latar halaman login dan register: Photo by Max Vakhtbovych on Pexels
 (`assets/images/auth_header.jpg`), dipakai sesuai lisensi Pexels.
+
+Foto halaman depan: Photo by Damir K on Pexels
+(`assets/images/landing_house.jpg`), dipakai sesuai lisensi Pexels.

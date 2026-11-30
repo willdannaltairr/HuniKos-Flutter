@@ -71,6 +71,7 @@ flutter:
 
   assets:
     - assets/images/auth_header.jpg
+    - assets/images/landing_house.jpg
 
   # To add assets to your application, add an assets section, like this:
   # assets:
