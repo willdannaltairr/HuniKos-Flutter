@@ -256,12 +256,13 @@ class _Tile extends StatelessWidget {
               child: IconButton.filled(
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.ink,
+                  backgroundColor: AppColors.buttonBg,
+                  foregroundColor: AppColors.onButton,
                   minimumSize: const Size(24, 24),
                   padding: EdgeInsets.zero,
                 ),
                 onPressed: onRemove,
-                icon: const Icon(Icons.close, size: 13, color: Colors.white),
+                icon: const Icon(Icons.close, size: 13),
               ),
             ),
         ],

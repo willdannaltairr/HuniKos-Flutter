@@ -349,7 +349,7 @@ class _TypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : AppColors.ink;
+    final fg = selected ? AppColors.onButton : AppColors.ink;
 
     return Material(
       color: selected ? AppColors.ink : AppColors.paper,

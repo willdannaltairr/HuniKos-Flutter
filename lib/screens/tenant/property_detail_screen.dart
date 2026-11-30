@@ -343,10 +343,10 @@ class _OwnerRow extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 21,
-          backgroundColor: AppColors.navy,
+          backgroundColor: AppColors.buttonBg,
           child: Text(
             owner.fullName.substring(0, 1).toUpperCase(),
-            style: AppFonts.label(16, weight: FontWeight.w700, color: AppColors.ivory),
+            style: AppFonts.label(16, weight: FontWeight.w700, color: AppColors.onButton),
           ),
         ),
         const SizedBox(width: 12),

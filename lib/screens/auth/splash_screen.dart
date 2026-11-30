@@ -7,9 +7,13 @@ import 'package:provider/provider.dart';
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/app_logo.dart';
 
 /// Layar pembuka. Logo dan nama aplikasi muncul perlahan, lalu layar pindah
 /// ke sambutan begitu sesi selesai dibaca (atau setelah batas waktu).
+///
+/// Latar dan logo mengikuti mode yang dipilih: gelap = hijau dengan logo putih,
+/// terang = putih dengan logo hijau.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -86,15 +90,20 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final gelap = Theme.of(context).brightness == Brightness.dark;
+    final teks = gelap ? Colors.white : AppColors.brand;
+
     return Scaffold(
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF222222), Color(0xFF3A3A3A)],
+            colors: gelap
+                ? [AppColors.brandDeep, AppColors.brand]
+                : [Colors.white, AppColors.paperSoft],
           ),
         ),
         child: SafeArea(
@@ -105,26 +114,14 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 88,
-                    height: 88,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(26),
-                    ),
-                    child: Icon(
-                      Icons.home_work_rounded,
-                      size: 42,
-                      color: const Color(0xFF222222),
-                    ),
-                  ),
+                  const AppLogo(size: 112),
                   const SizedBox(height: 20),
                   Text(
                     I18n.t('landing.brand'),
                     style: AppFonts.title(
                       30,
                       weight: FontWeight.w800,
-                      color: Colors.white,
+                      color: teks,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -133,16 +130,16 @@ class _SplashScreenState extends State<SplashScreen>
                     style: AppFonts.label(
                       12.5,
                       weight: FontWeight.w500,
-                      color: Colors.white.withValues(alpha: 0.78),
+                      color: teks.withValues(alpha: 0.78),
                     ),
                   ),
                   const SizedBox(height: 34),
-                  const SizedBox(
+                  SizedBox(
                     width: 26,
                     height: 26,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.4,
-                      color: Colors.white,
+                      color: teks,
                     ),
                   ),
                 ],

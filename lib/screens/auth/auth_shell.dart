@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../widgets/app_logo.dart';
 
 /// Kerangka dua halaman auth: foto kamar di kepala, lalu lembar putih
 /// bersudut besar yang menampung form.
@@ -173,7 +174,7 @@ class _Leading extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.16),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.home_work_rounded, size: 17, color: Colors.white),
+          child: const AppLogo(size: 19, inverted: true),
         ),
         const SizedBox(width: 9),
         Text('HuniKos', style: AppFonts.title(15, weight: FontWeight.w700, color: Colors.white)),
@@ -269,8 +270,8 @@ class AuthSocialButtons extends StatelessWidget {
           child: _SocialButton(
             label: 'Apple',
             icon: Icons.apple,
-            background: AppColors.ink,
-            foreground: Colors.white,
+            background: AppColors.buttonBg,
+            foreground: AppColors.onButton,
             onTap: () => onPressed('Apple'),
           ),
         ),

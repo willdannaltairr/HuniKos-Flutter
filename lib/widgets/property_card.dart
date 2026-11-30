@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../models/property.dart';
+import 'app_logo.dart';
 import 'price_text.dart';
 import 'status_chip.dart';
 
@@ -188,9 +189,7 @@ class _CoverFallback extends StatelessWidget {
           colors: [AppColors.goldSoft, AppColors.blueTint],
         ),
       ),
-      child: Center(
-        child: Icon(Icons.home_work_outlined, size: 36, color: AppColors.goldDeep),
-      ),
+      child: const Center(child: AppLogo(size: 44)),
     );
   }
 }

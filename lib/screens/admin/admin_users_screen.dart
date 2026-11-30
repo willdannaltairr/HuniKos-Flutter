@@ -288,10 +288,10 @@ class _Avatar extends StatelessWidget {
     if (user.avatarUrl == null) {
       return CircleAvatar(
         radius: 20,
-        backgroundColor: AppColors.ink,
+        backgroundColor: AppColors.buttonBg,
         child: Text(
           user.initials,
-          style: AppFonts.label(13, weight: FontWeight.w700, color: Colors.white),
+          style: AppFonts.label(13, weight: FontWeight.w700, color: AppColors.onButton),
         ),
       );
     }

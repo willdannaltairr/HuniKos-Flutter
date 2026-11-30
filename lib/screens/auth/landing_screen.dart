@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/i18n.dart';
 import '../../core/theme.dart';
+import '../../widgets/app_logo.dart';
 
 /// Halaman "get started" berisi tiga slide yang menjelaskan keunggulan
 /// HuniKos. Foto menutupi layar, lembar melengkung memuat penjelasan, dan
@@ -148,15 +149,8 @@ class _Branding extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 74,
-            height: 74,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.94),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.home_work_rounded, size: 34, color: AppColors.ink),
-          ),
+          // Logo putih di atas foto yang sudah digelapkan, apa pun tema aktif.
+          const AppLogo(size: 78, inverted: true),
           const SizedBox(height: 14),
           Text(
             I18n.t('landing.brand'),
