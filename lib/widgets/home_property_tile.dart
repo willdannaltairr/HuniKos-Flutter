@@ -49,7 +49,7 @@ class HomePropertyTile extends StatelessWidget {
                     children: [
                       SizedBox(
                         width: double.infinity,
-                        height: width * 0.74,
+                        height: width * 0.70,
                         child: NetworkImageView(
                           url: property.coverImageUrl,
                           borderRadius: 0,

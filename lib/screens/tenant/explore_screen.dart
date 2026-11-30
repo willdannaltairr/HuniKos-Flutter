@@ -88,6 +88,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
 
     return Scaffold(
+      // Abu muda mengikuti rujukan: kartu putih perlu kontras dengan latar.
+      backgroundColor: const Color(0xFFF7F7F7),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
@@ -154,7 +156,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
     }
 
     final width = MediaQuery.sizeOf(context).width;
-    final tileWidth = width < 360 ? 164.0 : 188.0;
+    // Satu kartu hampir memenuhi lebar layar dan kartu berikutnya menyembul
+    // di kanan, seperti komposisi pada rujukan visual.
+    final tileWidth = (width - 40) * 0.86;
     final discover = catalog.items.reversed.toList();
 
     return [
@@ -176,9 +180,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   Widget _row(List<PropertyItem> items, double tileWidth) {
     return SizedBox(
-      // Foto kartu berasio 0.74 dari lebar, ditambah padding dan empat
-      // baris teks di bawahnya.
-      height: tileWidth * 0.74 + 84,
+      // Foto 0.70 dari lebar, ditambah empat baris teks dan bantalan kartu.
+      height: tileWidth * 0.70 + 104,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
