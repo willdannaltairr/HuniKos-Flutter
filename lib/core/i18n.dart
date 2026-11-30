@@ -48,6 +48,23 @@ class I18n {
     'landing.subtitle1': ('Temukan ruang baru, merasa seperti di rumah.', 'Find your next space, feel at home.'),
     'landing.subtitle2': ('Kenyamanan dan kemudahan dalam satu tempat.', 'Where comfort meets convenience.'),
     'landing.getStarted': ('Mulai', 'Get started'),
+    // Tiga slide pengenalan
+    'onboarding.searchTitle': ('TEMUKAN KOS YANG TEPAT', 'FIND THE RIGHT PLACE'),
+    'onboarding.searchBody': (
+      'Cari kos di kota pilihanmu. Saring berdasarkan harga, fasilitas, dan ketersediaan kamar.',
+      'Browse homes in your city. Filter by price, facilities, and room availability.'
+    ),
+    'onboarding.bookTitle': ('PESAN DAN BAYAR MUDAH', 'BOOK AND PAY WITH EASE'),
+    'onboarding.bookBody': (
+      'Pesan kamar favorit, bayar melalui Midtrans, dan pantau statusnya langsung di aplikasi.',
+      'Book your favorite room, pay with Midtrans, and track the status right in the app.'
+    ),
+    'onboarding.manageTitle': ('KELOLA DAN LAPOR', 'MANAGE AND REPORT'),
+    'onboarding.manageBody': (
+      'Pemilik mengelola properti dan kamar. Penyewa bisa melapor kerusakan kapan saja.',
+      'Owners manage properties and rooms. Tenants can report problems any time.'
+    ),
+    'onboarding.next': ('Selanjutnya', 'Next'),
     // Masuk dan daftar
     'auth.tabLogin': ('Masuk', 'Sign in'),
     'auth.tabRegister': ('Daftar', 'Sign up'),
