@@ -119,12 +119,33 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     }
   }
 
+  /// Kembali ke daftar booking. Cadangan ini dipakai saat halaman dibuka
+  /// lewat `go` (setelah membuat booking), karena saat itu tidak ada riwayat
+  /// untuk dipop dan pengguna bisa terjebak di halaman detail.
+  void _back() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/tenant/bookings');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TenantProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail booking')),
+      appBar: AppBar(
+        // Panah ditulis sendiri karena halaman ini juga dibuka lewat `go`
+        // setelah booking dibuat; tanpa riwayat, AppBar tidak menampilkan
+        // tombol kembali sama sekali.
+        leading: IconButton(
+          onPressed: _back,
+          icon: const Icon(Icons.arrow_back_rounded),
+          tooltip: 'Kembali',
+        ),
+        title: const Text('Detail booking'),
+      ),
       body: provider.loadingDetail
           ? const LoadingView()
           : provider.detail == null
