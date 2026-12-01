@@ -7,6 +7,7 @@ import '../../models/property.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/network_image_view.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/status_chip.dart';
@@ -61,7 +62,10 @@ class _AdminPropertyDetailScreenState extends State<AdminPropertyDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tinjau properti')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallback: '/admin/properties'),
+        title: const Text('Tinjau properti'),
+      ),
       body: FutureBuilder<PropertyDetail>(
         future: _future,
         builder: (context, snapshot) {

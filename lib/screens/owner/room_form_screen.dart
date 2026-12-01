@@ -9,6 +9,7 @@ import '../../core/validators.dart';
 import '../../models/property.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/owner_provider.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/feedback.dart';
 import 'room_photo_field.dart';
@@ -194,7 +195,12 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
     final facilities = context.watch<CatalogProvider>().facilities;
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.isEdit ? 'Ubah kamar' : 'Tambah kamar')),
+      appBar: AppBar(
+        leading: AppBackButton(
+          fallback: '/owner/properties/${widget.propertyId}/rooms',
+        ),
+        title: Text(widget.isEdit ? 'Ubah kamar' : 'Tambah kamar'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(

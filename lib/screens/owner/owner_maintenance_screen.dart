@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../models/maintenance.dart';
 import '../../providers/owner_provider.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/network_image_view.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/status_chip.dart';
@@ -58,7 +59,10 @@ class _OwnerMaintenanceScreenState extends State<OwnerMaintenanceScreen> {
     final provider = context.watch<OwnerProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Laporan kerusakan')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallback: '/owner'),
+        title: const Text('Laporan kerusakan'),
+      ),
       body: _buildBody(provider),
     );
   }

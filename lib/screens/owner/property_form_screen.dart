@@ -7,6 +7,7 @@ import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../core/validators.dart';
 import '../../providers/owner_provider.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/image_picker_field.dart';
@@ -149,6 +150,7 @@ class _PropertyFormScreenState extends State<PropertyFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(fallback: '/owner/properties'),
         title: Text(widget.isEdit ? 'Ubah properti' : 'Tambah properti'),
       ),
       body: Form(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme.dart';
 import '../../providers/owner_provider.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/room_card.dart';
 import '../../widgets/state_views.dart';
@@ -55,7 +56,10 @@ class _OwnerRoomsScreenState extends State<OwnerRoomsScreen> {
     final provider = context.watch<OwnerProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kamar properti')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallback: '/owner/properties'),
+        title: const Text('Kamar properti'),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(
           '/owner/properties/${widget.propertyId}/rooms/new',

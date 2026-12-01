@@ -10,6 +10,7 @@ import '../../providers/catalog_provider.dart';
 import '../../providers/owner_provider.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/image_picker_field.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/network_image_view.dart';
 import '../../widgets/state_views.dart';
 import '../../widgets/status_chip.dart';
@@ -93,7 +94,10 @@ class _OwnerPropertyDetailScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail properti')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallback: '/owner/properties'),
+        title: const Text('Detail properti'),
+      ),
       body: FutureBuilder<PropertyDetail>(
         future: _future,
         builder: (context, snapshot) {
