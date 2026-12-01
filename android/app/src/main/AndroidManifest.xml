@@ -44,5 +44,12 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- url_launcher membuka halaman Snap Midtrans lewat browser. Android 11+
+             menyembunyikan aplikasi yang tidak dideklarasikan di sini, sehingga
+             launchUrl bisa mengembalikan false tanpa alasan yang jelas. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
     </queries>
 </manifest>
