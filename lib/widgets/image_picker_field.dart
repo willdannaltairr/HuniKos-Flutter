@@ -105,13 +105,21 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Label berdiri sendiri di atas tombol. Dulu label menempel pada tombol
+        // galeri, sehingga "Selfie memegang KTP" terpotong oleh tombol kamera
+        // di sebelahnya.
+        Text(
+          widget.label,
+          style: AppFonts.label(12.5, weight: FontWeight.w600),
+        ),
+        const SizedBox(height: 6),
         Row(
           children: [
-            Flexible(
+            Expanded(
               child: OutlinedButton.icon(
                 onPressed: widget.enabled ? () => _pick(ImageSource.gallery) : null,
                 icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: Text(widget.label, overflow: TextOverflow.ellipsis),
+                label: Text(I18n.t('common.gallery'), overflow: TextOverflow.ellipsis),
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
               ),
             ),
@@ -119,7 +127,7 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
               const SizedBox(width: 8),
               // Tombol kamera terpisah supaya jelas bisa memotret langsung,
               // bukan hanya memilih dari galeri.
-              Flexible(
+              Expanded(
                 child: FilledButton.tonalIcon(
                   onPressed: widget.enabled ? () => _pick(ImageSource.camera) : null,
                   icon: const Icon(Icons.photo_camera_outlined, size: 18),

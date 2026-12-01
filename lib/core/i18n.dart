@@ -231,6 +231,7 @@ class I18n {
     'common.retry': ('Coba lagi', 'Retry'),
     'common.loading': ('Memuat…', 'Loading…'),
     'common.camera': ('Kamera', 'Camera'),
+    'common.gallery': ('Galeri', 'Gallery'),
     // Kartu penawaran di beranda
     'explore.bestOffers': ('Penawaran terbaik', 'Best offers'),
     'explore.seeAll': ('Lihat semua', 'See all'),
