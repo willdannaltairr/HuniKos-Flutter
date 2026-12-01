@@ -26,11 +26,27 @@ enum PaymentOutcome {
 /// Satu jembatan ke Midtrans untuk dua platform yang didukung aplikasi:
 /// Android memakai SDK resmi, web memakai redirect_url.
 class MidtransPayment {
+  /// Kunci produksi tidak bisa membuka token sandbox dan sebaliknya.
+  ///
+  /// Dulu ketidakcocokan ini melempar StateError sehingga tombol Bayar selalu
+  /// gagal sebelum menyentuh jaringan. Sekarang transaksi diteruskan ke
+  /// halaman Snap di browser, yang hanya butuh `redirect_url` dari backend.
+  static bool get clientKeyMatchesEnvironment {
+    final key = AppConfig.midtransClientKey;
+    final produksi = key.startsWith('Mid-client-');
+    final sandbox = key.startsWith('SB-Mid-client-');
+    return AppConfig.midtransIsProduction ? produksi : sandbox;
+  }
+
   Future<PaymentOutcome> start({
     required String snapToken,
     required String redirectUrl,
   }) {
-    return kIsWeb ? _startWeb(redirectUrl) : _startAndroid(snapToken);
+    if (kIsWeb) return _startWeb(redirectUrl);
+    // Tanpa client key yang cocok, SDK native hanya akan gagal. Browser tetap
+    // bisa menyelesaikan pembayaran dengan redirect_url yang sama.
+    if (!clientKeyMatchesEnvironment) return _startWeb(redirectUrl);
+    return _startAndroid(snapToken);
   }
 
   Future<PaymentOutcome> _startWeb(String redirectUrl) async {
