@@ -7,9 +7,16 @@ import '../../core/role_home.dart';
 import '../../core/theme.dart';
 import '../../core/validators.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/feedback.dart';
 import 'auth_field.dart';
 import 'auth_shell.dart';
+import 'register_identity_step.dart';
 
+/// Pendaftaran dua tahap: data akun lebih dulu, lalu identitas dan foto KTP.
+///
+/// Akun baru dibuat setelah tahap kedua diisi, supaya data identitas ikut
+/// terkirim dalam satu request registrasi. Foto KTP menyusul lewat request
+/// multipart karena berkas tidak bisa dikirim sebagai JSON.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -25,6 +32,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _password = TextEditingController();
   bool _obscure = true;
   String _role = 'tenant';
+  bool _stepTwo = false;
+
+  /// Isian identitas terakhir, supaya tidak perlu diulang saat pengguna
+  /// kembali ke tahap satu karena email sudah terpakai.
+  RegisterIdentityValue? _identity;
+
+  bool get _isTenant => _role == 'tenant';
 
   @override
   void dispose() {
@@ -35,20 +49,51 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  /// Tahap pertama hanya memeriksa isian lalu pindah ke tahap identitas;
+  /// akun baru dibuat setelah tahap kedua lengkap.
+  Future<void> _toIdentity() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _stepTwo = true);
+  }
+
+  Future<void> _finish(RegisterIdentityValue identity) async {
     final auth = context.read<AuthProvider>();
-    final success = await auth.register(
+    _identity = identity;
+
+    // Akun baru dibuat di sini, bukan di tahap pertama, supaya data identitas
+    // ikut terkirim dalam satu request registrasi.
+    final registered = await auth.register(
       fullName: _name.text.trim(),
       email: _email.text.trim(),
       password: _password.text,
       role: _role,
       phoneNumber: _phone.text.trim(),
+      gender: identity.gender,
+      occupation: identity.occupation,
+      emergencyContactName: identity.emergencyName,
+      emergencyContactRelation: identity.emergencyRelation,
+      emergencyContactPhone: identity.emergencyPhone,
     );
+
     if (!mounted) return;
-    if (success) {
-      context.go(homeForRole(auth.user!.role));
+    if (!registered) {
+      // Gagal membuat akun berarti kembali ke tahap pertama; pesan server
+      // ditampilkan di bawah field yang bersangkutan.
+      setState(() => _stepTwo = false);
+      return;
     }
+
+    final uploaded = await auth.uploadKtp(identity.ktp, identity.selfie);
+    if (!mounted) return;
+
+    if (uploaded) {
+      showSuccess(context, I18n.t('auth.registerDone'));
+    } else {
+      showError(context, I18n.t('auth.verificationPending'));
+    }
+
+    final user = auth.user;
+    if (user != null) context.go(homeForRole(user.role));
   }
 
   @override
@@ -59,95 +104,160 @@ class _RegisterScreenState extends State<RegisterScreen> {
       title: I18n.t('auth.registerTitle'),
       subtitle: I18n.t('auth.registerSubtitle'),
       backTo: '/login',
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AuthTabs(isRegister: true),
-            const SizedBox(height: 12),
-            _RoleSelector(
-              value: _role,
-              onChanged: (value) => setState(() => _role = value),
-            ),
-            if (auth.fieldErrors['role'] != null) ...[
-              const SizedBox(height: 5),
-              Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Text(
-                  auth.fieldErrors['role']!,
-                  style: AppFonts.label(11, weight: FontWeight.w600, color: AppColors.dangerText),
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            AuthField(
-              controller: _name,
-              label: I18n.t('auth.fullName'),
-              hint: I18n.t('auth.nameHint'),
-              icon: Icons.person_outline,
-              validator: Validators.fullName,
-              serverError: auth.fieldErrors['full_name'],
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 8),
-            AuthField(
-              controller: _email,
-              label: I18n.t('auth.email'),
-              hint: 'nama@email.com',
-              icon: Icons.mail_outline,
-              keyboardType: TextInputType.emailAddress,
-              validator: Validators.email,
-              serverError: auth.fieldErrors['email'],
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 8),
-            AuthField(
-              controller: _phone,
-              label: I18n.t('auth.phone'),
-              hint: '+6281234567890',
-              icon: Icons.phone_outlined,
-              keyboardType: TextInputType.phone,
-              maxLength: 15,
-              validator: Validators.phoneNumberRequired,
-              serverError: auth.fieldErrors['phone_number'],
-              onSubmitted: null,
-            ),
-            const SizedBox(height: 8),
-            AuthField(
-              controller: _password,
-              label: I18n.t('auth.password'),
-              hint: I18n.t('auth.passwordLongHint'),
-              icon: Icons.lock_outline,
-              obscureText: _obscure,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const AuthTabs(isRegister: true),
+          const SizedBox(height: 12),
+          if (_stepTwo)
+            RegisterIdentity(
+              isTenant: _isTenant,
+              submitting: auth.isSubmitting,
+              serverErrors: auth.fieldErrors,
+              onSubmit: _finish,
+              initial: _identity,
+              onBack: () => setState(() => _stepTwo = false),
+            )
+          else
+            _AccountForm(
+              formKey: _formKey,
+              name: _name,
+              email: _email,
+              phone: _phone,
+              password: _password,
+              obscure: _obscure,
+              role: _role,
+              submitting: auth.isSubmitting,
+              serverErrors: auth.fieldErrors,
+              generalError: auth.fieldErrors.isEmpty ? auth.error : null,
               onToggleObscure: () => setState(() => _obscure = !_obscure),
-              validator: Validators.password,
-              serverError: auth.fieldErrors['password'],
-              textInputAction: TextInputAction.done,
-              onSubmitted: _submit,
+              onRoleChanged: (value) => setState(() => _role = value),
+              onNext: _toIdentity,
             ),
-            if (auth.error != null && auth.fieldErrors.isEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                auth.error!,
-                style: AppFonts.label(12, weight: FontWeight.w600, color: AppColors.dangerText),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tahap pertama: data akun dasar.
+class _AccountForm extends StatelessWidget {
+  const _AccountForm({
+    required this.formKey,
+    required this.name,
+    required this.email,
+    required this.phone,
+    required this.password,
+    required this.obscure,
+    required this.role,
+    required this.submitting,
+    required this.serverErrors,
+    required this.onToggleObscure,
+    required this.onRoleChanged,
+    required this.onNext,
+    this.generalError,
+  });
+
+  final GlobalKey<FormState> formKey;
+  final TextEditingController name;
+  final TextEditingController email;
+  final TextEditingController phone;
+  final TextEditingController password;
+  final bool obscure;
+  final String role;
+  final bool submitting;
+  final Map<String, String> serverErrors;
+  final String? generalError;
+  final VoidCallback onToggleObscure;
+  final ValueChanged<String> onRoleChanged;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _RoleSelector(
+            value: role,
+            onChanged: onRoleChanged,
+          ),
+          if (serverErrors['role'] != null) ...[
+            const SizedBox(height: 5),
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(
+                serverErrors['role']!,
+                style: AppFonts.label(11, weight: FontWeight.w600, color: AppColors.dangerText),
               ),
-            ],
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: auth.isSubmitting ? null : _submit,
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-              child: auth.isSubmitting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
-                    )
-                  : Text(I18n.t('auth.tabRegister')),
             ),
           ],
-        ),
+          const SizedBox(height: 10),
+          AuthField(
+            controller: name,
+            label: I18n.t('auth.fullName'),
+            hint: I18n.t('auth.nameHint'),
+            icon: Icons.person_outline,
+            validator: Validators.fullName,
+            serverError: serverErrors['full_name'],
+            enabled: !submitting,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 8),
+          AuthField(
+            controller: email,
+            label: I18n.t('auth.email'),
+            hint: 'nama@email.com',
+            icon: Icons.mail_outline,
+            keyboardType: TextInputType.emailAddress,
+            validator: Validators.email,
+            serverError: serverErrors['email'],
+            enabled: !submitting,
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 8),
+          AuthField(
+            controller: phone,
+            label: I18n.t('auth.phone'),
+            hint: '+6281234567890',
+            icon: Icons.phone_outlined,
+            keyboardType: TextInputType.phone,
+            maxLength: 15,
+            validator: Validators.phoneNumberRequired,
+            serverError: serverErrors['phone_number'],
+            enabled: !submitting,
+          ),
+          const SizedBox(height: 8),
+          AuthField(
+            controller: password,
+            label: I18n.t('auth.password'),
+            hint: I18n.t('auth.passwordLongHint'),
+            icon: Icons.lock_outline,
+            obscureText: obscure,
+            onToggleObscure: onToggleObscure,
+            validator: Validators.password,
+            serverError: serverErrors['password'],
+            enabled: !submitting,
+            textInputAction: TextInputAction.done,
+            onSubmitted: onNext,
+          ),
+          if (generalError != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              generalError!,
+              style: AppFonts.label(12, weight: FontWeight.w600, color: AppColors.dangerText),
+            ),
+          ],
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: submitting ? null : onNext,
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            child: Text(I18n.t('auth.next')),
+          ),
+        ],
       ),
     );
   }

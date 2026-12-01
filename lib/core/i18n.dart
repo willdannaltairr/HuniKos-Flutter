@@ -92,6 +92,45 @@ class I18n {
     'auth.owner': ('Pemilik', 'Owner'),
     'auth.tenantDesc': ('Mencari kos', 'Looking for a room'),
     'auth.ownerDesc': ('Mengelola kos', 'Managing rooms'),
+    // Registrasi bertahap
+    'auth.stepAccount': ('Data akun', 'Account details'),
+    'auth.stepVerify': ('Identitas', 'Identity'),
+    'auth.next': ('Lanjut', 'Continue'),
+    'auth.backStep': ('Kembali', 'Back'),
+    'auth.gender': ('Jenis kelamin', 'Gender'),
+    'auth.genderMale': ('Pria', 'Male'),
+    'auth.genderFemale': ('Wanita', 'Female'),
+    'auth.genderRequired': ('Pilih jenis kelamin dulu', 'Choose a gender first'),
+    'auth.occupation': ('Pekerjaan / status', 'Occupation'),
+    'auth.occupationStudent': ('Mahasiswa', 'Student'),
+    'auth.occupationEmployee': ('Karyawan', 'Employee'),
+    'auth.occupationEntrepreneur': ('Wirausaha', 'Entrepreneur'),
+    'auth.occupationRequired': ('Pilih pekerjaan atau status', 'Choose an occupation'),
+    'auth.emergencyTitle': ('Kontak darurat', 'Emergency contact'),
+    'auth.emergencyDesc': (
+      'Nama dan nomor orang tua atau wali yang bisa dihubungi.',
+      'Name and number of a parent or guardian we can reach.'
+    ),
+    'auth.emergencyName': ('Nama orang tua / wali', 'Parent / guardian name'),
+    'auth.emergencyRelation': ('Hubungan', 'Relationship'),
+    'auth.emergencyRelationHint': ('Contoh: Ibu', 'e.g. Mother'),
+    'auth.emergencyPhone': ('Nomor telepon darurat', 'Emergency phone number'),
+    'auth.ktpTitle': ('Foto identitas', 'Identity documents'),
+    'auth.ktpHint': (
+      'Unggah foto KTP dan foto memegang KTP. Jpg, png, atau webp, maksimal 2 MB.',
+      'Upload your ID card and a selfie holding it. Jpg, png, or webp, max 2 MB.'
+    ),
+    'auth.ktpPhoto': ('Foto KTP', 'ID card photo'),
+    'auth.ktpSelfie': ('Selfie memegang KTP', 'Selfie holding the ID card'),
+    'auth.ktpRequired': ('Foto KTP dan selfie wajib diunggah', 'Both ID photos are required'),
+    'auth.verificationPending': (
+      'Akun dibuat, tetapi foto identitas gagal diunggah. Coba unggah lagi nanti.',
+      'Account created, but the ID photos failed to upload. Try again later.'
+    ),
+    'auth.registerDone': (
+      'Pendaftaran berhasil. Selamat datang!',
+      'Registration complete. Welcome!'
+    ),
     // Beranda
     'explore.greeting': (
       'Hai, {name}! Mau tinggal di mana\nbulan ini?',
@@ -141,6 +180,11 @@ class I18n {
     'profile.imageTooLarge': ('Ukuran gambar maksimal 2 MB', 'Image size must be under 2 MB'),
     'profile.photoUpdated': ('Foto profil diperbarui', 'Profile photo updated'),
     'profile.uploadFailed': ('Gagal mengunggah foto', 'Could not upload the photo'),
+    'profile.identity': ('Foto identitas', 'Identity documents'),
+    'profile.identityDone': ('KTP dan selfie sudah tersimpan', 'ID card and selfie saved'),
+    'profile.identityMissing': ('Belum lengkap, unggah sekarang', 'Incomplete, upload now'),
+    'profile.identitySaved': ('Dokumen identitas berhasil disimpan', 'Identity documents saved'),
+    'profile.identityFailed': ('Gagal menyimpan dokumen identitas', 'Could not save the identity documents'),
     // Ringkasan keuangan
     'finance.title': ('Ringkasan keuangan', 'Financial summary'),
     'finance.spentTotal': ('Total pengeluaran', 'Total spent'),
