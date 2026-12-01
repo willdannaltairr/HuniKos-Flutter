@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/config.dart';
+import '../core/i18n.dart';
 import '../core/theme.dart';
 
 /// Memilih gambar dari galeri/kamera dengan pratinjau dan validasi tipe serta
@@ -106,18 +107,25 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
       children: [
         Row(
           children: [
-            OutlinedButton.icon(
-              onPressed: widget.enabled ? () => _pick(ImageSource.gallery) : null,
-              icon: const Icon(Icons.photo_library_outlined, size: 18),
-              label: Text(widget.label),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
+            Flexible(
+              child: OutlinedButton.icon(
+                onPressed: widget.enabled ? () => _pick(ImageSource.gallery) : null,
+                icon: const Icon(Icons.photo_library_outlined, size: 18),
+                label: Text(widget.label, overflow: TextOverflow.ellipsis),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42)),
+              ),
             ),
             if (!widget.multiple) ...[
               const SizedBox(width: 8),
-              IconButton.filledTonal(
-                onPressed: widget.enabled ? () => _pick(ImageSource.camera) : null,
-                icon: const Icon(Icons.photo_camera_outlined),
-                tooltip: 'Ambil dari kamera',
+              // Tombol kamera terpisah supaya jelas bisa memotret langsung,
+              // bukan hanya memilih dari galeri.
+              Flexible(
+                child: FilledButton.tonalIcon(
+                  onPressed: widget.enabled ? () => _pick(ImageSource.camera) : null,
+                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                  label: Text(I18n.t('common.camera'), overflow: TextOverflow.ellipsis),
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
+                ),
               ),
             ],
           ],
