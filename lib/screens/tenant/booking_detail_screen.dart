@@ -62,7 +62,15 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       await provider.syncMidtransPayment(widget.bookingId);
     } catch (error) {
       if (!mounted) return;
-      showError(context, error is ApiException ? error.message : 'Pembayaran gagal dimulai');
+      // StateError dari MidtransPayment berisi penyebab yang bisa ditindak
+      // (mis. kunci client produksi dipakai untuk transaksi sandbox). Pesan
+      // itu terlalu berharga untuk ditimpa teks generik.
+      final pesan = switch (error) {
+        ApiException() => error.message,
+        StateError() => error.message,
+        _ => 'Pembayaran gagal dimulai',
+      };
+      showError(context, pesan);
     } finally {
       if (mounted) setState(() => _paying = false);
     }
