@@ -26,7 +26,6 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   final _scrollController = ScrollController();
-  final Set<String> _favorites = {};
 
   /// Foto kepala diambil sekali dari hasil pertama agar tidak berganti
   /// setiap kali pengguna mengetik di pencarian.
@@ -68,12 +67,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
       ),
     );
     if (result != null) catalog.applyFilter(result);
-  }
-
-  void _toggleFavorite(String id) {
-    setState(() {
-      if (!_favorites.remove(id)) _favorites.add(id);
-    });
   }
 
   @override
@@ -162,7 +155,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final discover = catalog.items.reversed.toList();
 
     return [
-      SliverToBoxAdapter(child: _sectionTitle(I18n.t('explore.relevant'))),
+      SliverToBoxAdapter(
+        child: _sectionTitle(
+          I18n.t('explore.bestOffers'),
+          action: TextButton(
+            onPressed: () => SearchSheet.open(context, catalog.query),
+            child: Text(I18n.t('explore.seeAll')),
+          ),
+        ),
+      ),
       SliverToBoxAdapter(child: _row(catalog.items, tileWidth)),
       SliverToBoxAdapter(child: _sectionTitle(I18n.t('explore.discover'))),
       SliverToBoxAdapter(child: _row(discover, tileWidth)),
@@ -171,17 +172,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
     ];
   }
 
-  Widget _sectionTitle(String label) {
+  Widget _sectionTitle(String label, {Widget? action}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-      child: Text(label, style: AppFonts.title(19, weight: FontWeight.w700)),
+      padding: EdgeInsets.fromLTRB(20, 20, action == null ? 20 : 12, action == null ? 10 : 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: AppFonts.title(17, weight: FontWeight.w700)),
+          ),
+          ?action,
+        ],
+      ),
     );
   }
 
   Widget _row(List<PropertyItem> items, double tileWidth) {
     return SizedBox(
-      // Foto 0.70 dari lebar, ditambah empat baris teks dan bantalan kartu.
-      height: tileWidth * 0.70 + 104,
+      // Tinggi kartu dihitung di widget-nya supaya rasio foto dan teks
+      // tidak bisa berbeda dengan tinggi deretan.
+      height: HomePropertyTile.heightFor(tileWidth),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -192,8 +201,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
           return HomePropertyTile(
             property: property,
             width: tileWidth,
-            isFavorite: _favorites.contains(property.id),
-            onFavoriteTap: () => _toggleFavorite(property.id),
             onTap: () => context.push('/properties/${property.id}'),
           );
         },

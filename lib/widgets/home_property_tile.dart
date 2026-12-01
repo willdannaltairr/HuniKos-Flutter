@@ -6,130 +6,138 @@ import '../core/theme.dart';
 import '../models/property.dart';
 import 'network_image_view.dart';
 
-/// Kartu kos untuk dua deretan halaman depan: foto lebar, ikon hati, judul,
-/// status ketersediaan, dan harga dalam satu permukaan kartu.
+/// Kartu kos untuk deretan beranda, mengikuti kartu "Best Offers":
+/// latar krem, badge tipe di kiri atas foto, lalu nama kos, harga besar,
+/// lokasi, dan deretan pill informasi.
 ///
-/// Favorit hanya disimpan di perangkat karena kontrak API belum menyediakan
-/// endpoint simpan/favorit, jadi tidak ada angka ulasan rekaan di sini.
+/// Tidak ada ikon hati: kontrak API belum punya fitur favorit, jadi tombol
+/// itu hanya akan menyesatkan pengguna.
 class HomePropertyTile extends StatelessWidget {
   const HomePropertyTile({
     super.key,
     required this.property,
     required this.width,
-    this.isFavorite = false,
-    this.onFavoriteTap,
     this.onTap,
   });
 
   final PropertyItem property;
   final double width;
-  final bool isFavorite;
-  final VoidCallback? onFavoriteTap;
   final VoidCallback? onTap;
+
+  /// Tinggi kartu dipakai juga oleh pemanggil saat menyiapkan deretan.
+  ///
+  /// Angkanya sengaja lega: di layar sempit dua pill bisa turun ke baris
+  /// kedua, dan font pengganti saat uji lebih tinggi daripada font aslinya.
+  /// Tanpa ruang ini isi kartu meluap dan muncul garis kuning-hitam.
+  static double heightFor(double width) => width * 0.60 + 152;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
+      height: heightFor(width),
       child: Material(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.paperSoft,
+        borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Stack(
-                    children: [
-                      SizedBox(
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: SizedBox(
                         width: double.infinity,
-                        height: width * 0.70,
+                        height: width * 0.60,
                         child: NetworkImageView(
                           url: property.coverImageUrl,
                           borderRadius: 0,
                         ),
                       ),
-                      Positioned(
-                        right: 8,
-                        top: 8,
-                        child: Material(
-                          color: Colors.black.withValues(alpha: 0.28),
-                          shape: const CircleBorder(
-                            side: BorderSide(color: Colors.white, width: 1.5),
-                          ),
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
-                            onTap: onFavoriteTap,
-                            child: Padding(
-                              padding: const EdgeInsets.all(6),
-                              child: Icon(
-                                isFavorite ? Icons.favorite : Icons.favorite_border,
-                                size: 16,
-                                color: isFavorite ? Colors.redAccent : Colors.white,
-                              ),
-                            ),
-                          ),
+                    ),
+                    Positioned(
+                      left: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.paper,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          property.typeLabel,
+                          style: AppFonts.label(11.5, weight: FontWeight.w600),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        property.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppFonts.label(14, weight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: 2),
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Icon(Icons.star_rounded, size: 14, color: AppColors.goldDeep),
-                          const SizedBox(width: 3),
-                          Text(
-                            property.availableRooms > 0
-                                ? I18n.t('explore.available')
-                                : I18n.t('explore.full'),
-                            style: AppFonts.label(12, weight: FontWeight.w600),
+                          Expanded(
+                            child: Text(
+                              property.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppFonts.title(15, weight: FontWeight.w700),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          // Harga dibatasi sebagian lebar kartu lalu diskalakan
+                          // turun bila perlu, supaya nominalnya tetap utuh dan
+                          // barisnya tidak meluap di layar sempit.
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: width * 0.52),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                Formatters.rupiah(property.minPrice),
+                                maxLines: 1,
+                                style: AppFonts.title(16, weight: FontWeight.w700),
+                              ),
+                            ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
-                        '${property.city} · ${property.availableRooms}/${property.totalRooms} kamar',
+                        I18n.t('explore.location', {'city': property.city}),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppFonts.label(11.5, color: AppColors.textSecondary),
                       ),
-                      const SizedBox(height: 4),
-                      Text.rich(
-                        TextSpan(
-                          style: AppFonts.label(12.5, weight: FontWeight.w700),
-                          children: [
-                            TextSpan(text: Formatters.rupiah(property.minPrice)),
-                            TextSpan(
-                              text: ' /bulan',
-                              style: AppFonts.label(
-                                11,
-                                weight: FontWeight.w500,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      const SizedBox(height: 9),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _InfoPill(
+                            icon: Icons.meeting_room_outlined,
+                            label: property.availableRooms > 0
+                                ? I18n.t('explore.roomsLeftShort', {
+                                    'count': '${property.availableRooms}',
+                                  })
+                                : I18n.t('explore.full'),
+                          ),
+                          _InfoPill(
+                            icon: Icons.apartment_outlined,
+                            label: I18n.t('explore.roomsTotal', {'count': '${property.totalRooms}'}),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -138,6 +146,36 @@ class HomePropertyTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Pill kecil berlatar putih di bawah kartu, seperti "3 Beds" pada rujukan.
+class _InfoPill extends StatelessWidget {
+  const _InfoPill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.paper,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.textSecondary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: AppFonts.label(11, weight: FontWeight.w600, color: AppColors.textSecondary),
+          ),
+        ],
       ),
     );
   }

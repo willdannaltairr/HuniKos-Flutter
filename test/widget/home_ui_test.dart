@@ -24,23 +24,12 @@ PropertyItem _property() => const PropertyItem(
     );
 
 void main() {
-  testWidgets('kartu home menampilkan info kos dan hati bisa diubah', (tester) async {
-    var favorited = false;
-
+  testWidgets('kartu home menampilkan info kos tanpa ikon favorit', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.build(ThemeMode.light),
         home: Scaffold(
-          body: StatefulBuilder(
-            builder: (context, setState) {
-              return HomePropertyTile(
-                property: _property(),
-                width: 188,
-                isFavorite: favorited,
-                onFavoriteTap: () => setState(() => favorited = !favorited),
-              );
-            },
-          ),
+          body: HomePropertyTile(property: _property(), width: 188),
         ),
       ),
     );
@@ -49,11 +38,9 @@ void main() {
     expect(find.text('Kos Putri Anggrek'), findsOneWidget);
     expect(find.textContaining('Yogyakarta'), findsOneWidget);
     expect(find.textContaining('Rp'), findsOneWidget);
-    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.favorite_border));
-    await tester.pump();
-    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    // Tidak ada fitur favorit di API, jadi kartu tidak menampilkan ikon hati.
+    expect(find.byIcon(Icons.favorite), findsNothing);
+    expect(find.byIcon(Icons.favorite_border), findsNothing);
   });
 
   testWidgets('hero home menampilkan sapaan dan bilah cari dua baris', (tester) async {
