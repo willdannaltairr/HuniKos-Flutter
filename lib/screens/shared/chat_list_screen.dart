@@ -134,20 +134,25 @@ class _ChatListScreenState extends State<ChatListScreen>
                   : const Icon(Icons.chat_outlined),
               label: const Text('Mulai chat'),
             ),
-      body: DefaultTabController(
-        length: 2,
-        child: Column(
-          children: [
-            const TabBar(
-              tabs: [
-                Tab(text: 'Chat Pribadi'),
-                Tab(text: 'Grup Kos'),
-              ],
-            ),
-            Expanded(
-              child: _buildBody(provider),
-            ),
-          ],
+      body: SafeArea(
+        // Tab tanpa AppBar tetap butuh jarak dari status bar.
+        top: widget.embedded,
+        bottom: false,
+        child: DefaultTabController(
+          length: 2,
+          child: Column(
+            children: [
+              const TabBar(
+                tabs: [
+                  Tab(text: 'Chat Pribadi'),
+                  Tab(text: 'Grup Kos'),
+                ],
+              ),
+              Expanded(
+                child: _buildBody(provider),
+              ),
+            ],
+          ),
         ),
       ),
     );

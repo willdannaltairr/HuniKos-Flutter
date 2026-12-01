@@ -177,6 +177,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
   Widget _buildContent(BookingDetail detail) {
     final booking = detail.booking;
     final pendingPayment = context.read<TenantProvider>().latestPendingPayment(detail);
+    // Backend menolak unggah bukti selama masih ada baris PENDING apa pun
+    // (payments.service.ts mengecek seluruh baris, bukan hanya yang punya bukti).
+    final hasAnyPending = detail.payments.any((payment) => payment.isPending);
     // Booking lama tidak punya biaya layanan: totalnya tetap total_amount.
     final totalBayar = booking.totalTenantPayment > 0
         ? booking.totalTenantPayment
@@ -398,7 +401,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                           : 'Bayar ${Formatters.rupiah(totalBayar)}',
                     ),
                   ),
-                if (booking.canUploadProof && pendingPayment == null)
+                if (booking.canUploadProof && !hasAnyPending)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: OutlinedButton.icon(

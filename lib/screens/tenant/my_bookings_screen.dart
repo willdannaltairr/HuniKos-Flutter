@@ -45,28 +45,34 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
 
     return Scaffold(
       appBar: widget.embedded ? null : AppBar(title: const Text('Booking saya')),
-      body: Column(
-        children: [
-          SizedBox(
-            height: 46,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: _filters.map((filter) {
-                final selected = provider.statusFilter == filter.value;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(filter.label),
-                    selected: selected,
-                    onSelected: (_) => provider.loadBookings(status: filter.value),
-                  ),
-                );
-              }).toList(),
+      // Saat menjadi tab, AppBar tidak ada sehingga isi halaman menempel ke
+      // status bar. SafeArea hanya dibutuhkan pada mode itu.
+      body: SafeArea(
+        top: widget.embedded,
+        bottom: false,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 46,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: _filters.map((filter) {
+                  final selected = provider.statusFilter == filter.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(filter.label),
+                      selected: selected,
+                      onSelected: (_) => provider.loadBookings(status: filter.value),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
-          Expanded(child: _buildBody(provider)),
-        ],
+            Expanded(child: _buildBody(provider)),
+          ],
+        ),
       ),
     );
   }

@@ -43,7 +43,12 @@ class _MaintenanceListScreenState extends State<MaintenanceListScreen> {
         icon: const Icon(Icons.add),
         label: const Text('Lapor'),
       ),
-      body: _buildBody(provider),
+      body: SafeArea(
+        // Tab tanpa AppBar tetap butuh jarak dari status bar.
+        top: widget.embedded,
+        bottom: false,
+        child: _buildBody(provider),
+      ),
     );
   }
 
