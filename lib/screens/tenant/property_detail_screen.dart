@@ -6,6 +6,7 @@ import '../../core/api_exception.dart';
 import '../../core/theme.dart';
 import '../../models/property.dart';
 import '../../providers/catalog_provider.dart';
+import '../../widgets/distance_compare_card.dart';
 import '../../widgets/network_image_view.dart';
 import '../../widgets/property_map.dart';
 import '../../widgets/room_card.dart';
@@ -166,6 +167,12 @@ class _PropertyDetailScreenState extends State<PropertyDetailScreen> {
                                   weight: FontWeight.w500,
                                   color: AppColors.textSecondary,
                                 ),
+                              ),
+                              const SizedBox(height: 14),
+                              DistanceCompareCard(
+                                propertyName: property.name,
+                                latitude: property.latitude!,
+                                longitude: property.longitude!,
                               ),
                             ],
                           ),
