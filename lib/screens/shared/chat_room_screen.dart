@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../models/chat.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/chat_provider.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/chat_badge.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/state_views.dart';
@@ -151,7 +152,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         );
 
     return Scaffold(
-      appBar: AppBar(title: Text(_title)),
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(_title),
+      ),
       body: Column(
         children: [
           if (isDirectRoom) _buildSafetyBanner(),

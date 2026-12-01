@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../models/room_detail.dart';
 import '../../providers/catalog_provider.dart';
 import '../../providers/tenant_provider.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/state_views.dart';
 
 /// Form booking: pilih tanggal mulai, durasi, catatan, lalu lihat ringkasan
@@ -171,7 +172,10 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pesan kamar')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallback: '/tenant'),
+        title: const Text('Pesan kamar'),
+      ),
       body: FutureBuilder<RoomDetail>(
         future: _future,
         builder: (context, snapshot) {

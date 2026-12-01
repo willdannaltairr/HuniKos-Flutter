@@ -10,6 +10,7 @@ import '../../models/booking.dart';
 import '../../models/booking_detail.dart';
 import '../../models/payment.dart';
 import '../../providers/tenant_provider.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/proof_upload_sheet.dart';
 import '../../widgets/state_views.dart';
@@ -136,17 +137,6 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     }
   }
 
-  /// Kembali ke daftar booking. Cadangan ini dipakai saat halaman dibuka
-  /// lewat `go` (setelah membuat booking), karena saat itu tidak ada riwayat
-  /// untuk dipop dan pengguna bisa terjebak di halaman detail.
-  void _back() {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/tenant/bookings');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<TenantProvider>();
@@ -156,11 +146,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         // Panah ditulis sendiri karena halaman ini juga dibuka lewat `go`
         // setelah booking dibuat; tanpa riwayat, AppBar tidak menampilkan
         // tombol kembali sama sekali.
-        leading: IconButton(
-          onPressed: _back,
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Kembali',
-        ),
+        leading: const AppBackButton(fallback: '/tenant/bookings'),
         title: const Text('Detail booking'),
       ),
       body: provider.loadingDetail

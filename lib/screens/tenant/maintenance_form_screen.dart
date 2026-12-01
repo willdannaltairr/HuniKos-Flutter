@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../core/validators.dart';
 import '../../models/booking.dart';
 import '../../providers/tenant_provider.dart';
+import '../../widgets/app_back_button.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/image_picker_field.dart';
@@ -89,7 +90,10 @@ class _MaintenanceFormScreenState extends State<MaintenanceFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Lapor kerusakan')),
+      appBar: AppBar(
+        leading: const AppBackButton(fallback: '/tenant/maintenance'),
+        title: const Text('Lapor kerusakan'),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _bookings.isEmpty
