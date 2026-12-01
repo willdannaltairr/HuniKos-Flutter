@@ -275,18 +275,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         validator: Validators.phoneNumberRequired,
         serverError: errors['phone_number'],
         enabled: !auth.isSubmitting,
-      ),
-      const SizedBox(height: 8),
-      AuthField(
-        controller: _password,
-        label: I18n.t('auth.password'),
-        hint: I18n.t('auth.passwordLongHint'),
-        icon: Icons.lock_outline,
-        obscureText: _obscure,
-        onToggleObscure: () => setState(() => _obscure = !_obscure),
-        validator: Validators.password,
-        serverError: errors['password'],
-        enabled: !auth.isSubmitting,
         textInputAction: TextInputAction.done,
         onSubmitted: _next,
       ),
@@ -296,6 +284,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
   List<Widget> _identityFields(AuthProvider auth, Map<String, String> errors) {
     final enabled = !auth.isSubmitting;
     return [
+      // Password pindah ke sini supaya halaman pertama tetap empat isian:
+      // peran, nama, email, dan nomor telepon.
+      AuthField(
+        controller: _password,
+        label: I18n.t('auth.password'),
+        hint: I18n.t('auth.passwordLongHint'),
+        icon: Icons.lock_outline,
+        obscureText: _obscure,
+        onToggleObscure: () => setState(() => _obscure = !_obscure),
+        validator: Validators.password,
+        serverError: errors['password'],
+        enabled: enabled,
+        textInputAction: TextInputAction.next,
+      ),
+      const SizedBox(height: 12),
       ChoiceRow(
         label: I18n.t('auth.gender'),
         value: _gender,
@@ -337,19 +340,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             Validators.textLength(value, I18n.t('auth.emergencyName'), min: 2, max: 100),
         serverError: errors['emergency_contact_name'],
         enabled: enabled,
-        textInputAction: TextInputAction.next,
-      ),
-      const SizedBox(height: 8),
-      AuthField(
-        controller: _emergencyRelation,
-        label: I18n.t('auth.emergencyRelation'),
-        hint: I18n.t('auth.emergencyRelationHint'),
-        icon: Icons.people_outline,
-        validator: (value) =>
-            Validators.textLength(value, I18n.t('auth.emergencyRelation'), min: 2, max: 50),
-        serverError: errors['emergency_contact_relation'],
-        enabled: enabled,
         textInputAction: TextInputAction.done,
+        onSubmitted: _next,
       ),
     ];
   }
@@ -357,7 +349,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
   List<Widget> _photoFields(AuthProvider auth, Map<String, String> errors) {
     final enabled = !auth.isSubmitting;
     return [
+      // Pemilik tidak melewati halaman identitas, jadi password-nya
+      // ditampilkan di sini. Penyewa sudah mengisinya di halaman sebelumnya.
+      if (!_isTenant) ...[
+        AuthField(
+          controller: _password,
+          label: I18n.t('auth.password'),
+          hint: I18n.t('auth.passwordLongHint'),
+          icon: Icons.lock_outline,
+          obscureText: _obscure,
+          onToggleObscure: () => setState(() => _obscure = !_obscure),
+          validator: Validators.password,
+          serverError: errors['password'],
+          enabled: enabled,
+          textInputAction: TextInputAction.next,
+        ),
+        const SizedBox(height: 14),
+      ],
       if (_isTenant) ...[
+        AuthField(
+          controller: _emergencyRelation,
+          label: I18n.t('auth.emergencyRelation'),
+          hint: I18n.t('auth.emergencyRelationHint'),
+          icon: Icons.people_outline,
+          validator: (value) =>
+              Validators.textLength(value, I18n.t('auth.emergencyRelation'), min: 2, max: 50),
+          serverError: errors['emergency_contact_relation'],
+          enabled: enabled,
+          textInputAction: TextInputAction.next,
+        ),
+        const SizedBox(height: 8),
         AuthField(
           controller: _emergencyPhone,
           label: I18n.t('auth.emergencyPhone'),
