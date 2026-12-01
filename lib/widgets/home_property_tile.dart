@@ -26,10 +26,11 @@ class HomePropertyTile extends StatelessWidget {
 
   /// Tinggi kartu dipakai juga oleh pemanggil saat menyiapkan deretan.
   ///
-  /// Angkanya sengaja lega: di layar sempit dua pill bisa turun ke baris
-  /// kedua, dan font pengganti saat uji lebih tinggi daripada font aslinya.
-  /// Tanpa ruang ini isi kartu meluap dan muncul garis kuning-hitam.
-  static double heightFor(double width) => width * 0.60 + 152;
+  /// Angkanya sedikit lega karena di layar sempit dua pill bisa turun ke baris
+  /// kedua dan font pengganti saat uji lebih tinggi daripada font aslinya.
+  /// Tanpa ruang ini isi kartu meluap; terlalu lega membuat sisa kosong besar
+  /// di bawah pill, jadi nilainya dijaga di antara keduanya.
+  static double heightFor(double width) => width * 0.60 + 140;
 
   @override
   Widget build(BuildContext context) {
