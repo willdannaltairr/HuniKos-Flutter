@@ -16,6 +16,7 @@ import '../../widgets/app_text_field.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/network_image_view.dart';
 import '../../widgets/profile_finance_card.dart';
+import 'identity_upload_sheet.dart';
 
 /// Halaman profil dengan dua bagian utama: pengaturan tampilan dan bahasa,
 /// lalu ringkasan keuangan yang berbeda tiap peran.
@@ -146,6 +147,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 18),
                       _SectionTitle(title: I18n.t('profile.account')),
                       const SizedBox(height: 8),
+                      _IdentityCard(
+                        user: user,
+                        onTap: () => showIdentityUploadSheet(context),
+                      ),
+                      const SizedBox(height: 10),
                       _AccountCard(
                         editing: _editing,
                         onEdit: () => setState(() => _editing = !_editing),
@@ -402,6 +408,34 @@ class _SettingsCard extends StatelessWidget {
             onTap: () => settings.toggleLanguage(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Status dokumen identitas. Ketuk untuk melengkapi atau mengganti foto KTP.
+class _IdentityCard extends StatelessWidget {
+  const _IdentityCard({required this.user, required this.onTap});
+
+  final User user;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = user.hasKtp;
+
+    return Card(
+      child: ListTile(
+        leading: Icon(
+          done ? Icons.verified_user_outlined : Icons.badge_outlined,
+          color: done ? AppColors.successText : AppColors.warningText,
+        ),
+        title: Text(I18n.t('profile.identity')),
+        subtitle: Text(
+          done ? I18n.t('profile.identityDone') : I18n.t('profile.identityMissing'),
+        ),
+        trailing: const Icon(Icons.chevron_right, size: 18),
+        onTap: onTap,
       ),
     );
   }
