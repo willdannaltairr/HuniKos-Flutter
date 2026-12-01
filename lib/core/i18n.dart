@@ -230,5 +230,40 @@ class I18n {
     'val.coordinateRange': ('{label} harus di antara {min} dan {max}', '{label} must be between {min} and {max}'),
     'common.retry': ('Coba lagi', 'Retry'),
     'common.loading': ('Memuat…', 'Loading…'),
+    'common.camera': ('Kamera', 'Camera'),
+    // Kartu penawaran di beranda
+    'explore.bestOffers': ('Penawaran terbaik', 'Best offers'),
+    'explore.seeAll': ('Lihat semua', 'See all'),
+    'explore.roomsLeft': ('{count} kamar sisa', '{count} rooms left'),
+    'explore.roomsLeftShort': ('{count} tersisa', '{count} left'),
+    'explore.roomsTotal': ('{count} kamar', '{count} rooms'),
+    'explore.location': ('Lokasi: {city}', 'Location: {city}'),
+    // Bandingkan jarak
+    'distance.title': ('Bandingkan jarak', 'Compare distance'),
+    'distance.subtitle': (
+      'Hitung jarak dari kos ini ke tempat yang ingin kamu tuju.',
+      'Measure the distance from this home to the place you want to reach.'
+    ),
+    'distance.hint': ('Mau ke mana? Contoh: Kampus UI Depok', 'Where to? e.g. your campus'),
+    'distance.search': ('Cek jarak', 'Check distance'),
+    'distance.searching': ('Mencari lokasi…', 'Finding the place…'),
+    'distance.to': ('Ke {place}', 'To {place}'),
+    'distance.value': ('{distance} garis lurus', '{distance} in a straight line'),
+    'distance.note': (
+      'Perkiraan garis lurus, bukan panjang rute perjalanan.',
+      'Straight-line estimate, not the actual travel route.'
+    ),
+    'distance.openRoute': ('Buka rute di peta', 'Open route in maps'),
+    'distance.notFound': ('Tempat tidak ditemukan. Coba nama lain.', 'Place not found. Try another name.'),
+    'distance.failed': (
+      'Gagal mencari lokasi. Periksa koneksi lalu coba lagi.',
+      'Could not look up the place. Check your connection and try again.'
+    ),
+    'distance.noRoute': (
+      'Tidak ada aplikasi peta yang bisa dibuka.',
+      'No map app could be opened.'
+    ),
+    // Penanda langkah form
+    'auth.stepOf': ('Langkah {current} dari {total}', 'Step {current} of {total}'),
   };
 }
