@@ -8,6 +8,7 @@ import '../../core/midtrans_payment.dart';
 import '../../core/theme.dart';
 import '../../models/booking.dart';
 import '../../models/booking_detail.dart';
+import '../../models/payment.dart';
 import '../../providers/tenant_provider.dart';
 import '../../widgets/feedback.dart';
 import '../../widgets/proof_upload_sheet.dart';
@@ -362,7 +363,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                           StatusChip(
                             compact: true,
                             status: payment.status,
-                            label: _paymentLabel(payment.status),
+                            label: _paymentLabel(payment),
                           ),
                         ],
                       ),
@@ -453,8 +454,12 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     );
   }
 
-  static String _paymentLabel(String status) {
-    switch (status) {
+  static String _paymentLabel(Payment payment) {
+    // Sisa percobaan yang tidak pernah sampai ke Midtrans bukan pembayaran
+    // yang sedang ditunggu, jadi jangan diberi label "Menunggu".
+    if (payment.isOrphanPending) return 'Belum dibayar';
+
+    switch (payment.status) {
       case 'VERIFIED':
         return 'Terverifikasi';
       case 'REJECTED':

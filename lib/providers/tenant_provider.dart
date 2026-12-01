@@ -247,10 +247,26 @@ class TenantProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pembayaran yang masih berjalan, bukan sisa percobaan yang gagal.
+  ///
+  /// Baris PENDING tanpa token Midtrans dan tanpa bukti muncul ketika pembuatan
+  /// transaksi gagal di tengah jalan. Dulu baris itu ikut dianggap "sedang
+  /// dibayar", sehingga tombol Bayar disembunyikan dan pengguna buntu. Midtrans
+  /// yang bisa dilanjutkan didahulukan, lalu bukti transfer yang menunggu
+  /// diperiksa pemilik.
   Payment? latestPendingPayment(BookingDetail detail) {
+    Payment? bisaDilanjutkan;
+    Payment? menungguVerifikasi;
+
     for (final payment in detail.payments) {
-      if (payment.isPending) return payment;
+      if (!payment.isPending) continue;
+      if (payment.fromMidtrans) {
+        bisaDilanjutkan ??= payment;
+      } else if (payment.hasProof) {
+        menungguVerifikasi ??= payment;
+      }
     }
-    return null;
+
+    return bisaDilanjutkan ?? menungguVerifikasi;
   }
 }

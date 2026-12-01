@@ -57,6 +57,14 @@ class Payment {
   bool get isPending => status == 'PENDING';
   bool get fromMidtrans => midtransOrderId != null && midtransOrderId!.isNotEmpty;
 
+  /// Bukti transfer sudah diunggah dan menunggu diperiksa pemilik.
+  bool get hasProof => proofUrl != null && proofUrl!.isNotEmpty;
+
+  /// Baris PENDING tanpa token Midtrans dan tanpa bukti adalah sisa percobaan
+  /// yang tidak pernah sampai ke halaman bayar. Bukan pembayaran yang sedang
+  /// berjalan, jadi pengguna harus tetap bisa memulainya lagi.
+  bool get isOrphanPending => isPending && !fromMidtrans && !hasProof;
+
   factory Payment.fromJson(Map<String, dynamic> json) {
     return Payment(
       id: asString(json['id']) ?? '',
