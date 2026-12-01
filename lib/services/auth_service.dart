@@ -17,6 +17,11 @@ class AuthService {
     required String password,
     required String role,
     String? phoneNumber,
+    String? gender,
+    String? occupation,
+    String? emergencyContactName,
+    String? emergencyContactRelation,
+    String? emergencyContactPhone,
   }) async {
     final payload = await _api.post('/api/auth/register', body: {
       'full_name': fullName,
@@ -25,6 +30,11 @@ class AuthService {
       'role': role,
       if (phoneNumber != null && phoneNumber.trim().isNotEmpty)
         'phone_number': phoneNumber.trim(),
+      'gender': ?gender,
+      'occupation': ?occupation,
+      'emergency_contact_name': ?emergencyContactName?.trim(),
+      'emergency_contact_relation': ?emergencyContactRelation?.trim(),
+      'emergency_contact_phone': ?emergencyContactPhone?.trim(),
     });
     return _readSession(payload);
   }
@@ -62,6 +72,16 @@ class AuthService {
       'avatar': await multipartFromXFile(file),
     });
     final payload = await _api.postMultipart('/api/users/me/avatar', formData);
+    return User.fromJson(payload.asMap);
+  }
+
+  /// Foto KTP dan selfie memegang KTP dikirim sekali dalam satu request.
+  Future<User> uploadKtp(XFile ktp, XFile selfie) async {
+    final formData = FormData.fromMap({
+      'ktp': await multipartFromXFile(ktp),
+      'ktp_selfie': await multipartFromXFile(selfie),
+    });
+    final payload = await _api.postMultipart('/api/users/me/ktp', formData);
     return User.fromJson(payload.asMap);
   }
 

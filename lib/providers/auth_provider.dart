@@ -93,6 +93,11 @@ class AuthProvider extends ChangeNotifier {
     required String password,
     required String role,
     String? phoneNumber,
+    String? gender,
+    String? occupation,
+    String? emergencyContactName,
+    String? emergencyContactRelation,
+    String? emergencyContactPhone,
   }) async {
     return _runAuth(() async {
       final session = await _service.register(
@@ -101,6 +106,11 @@ class AuthProvider extends ChangeNotifier {
         password: password,
         role: role,
         phoneNumber: phoneNumber,
+        gender: gender,
+        occupation: occupation,
+        emergencyContactName: emergencyContactName,
+        emergencyContactRelation: emergencyContactRelation,
+        emergencyContactPhone: emergencyContactPhone,
       );
       await _tokens.save(session.token);
       _user = session.user;
@@ -149,6 +159,25 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       _user = await _service.uploadAvatar(file);
+      return true;
+    } on ApiException catch (error) {
+      _error = error.message;
+      return false;
+    } finally {
+      _submitting = false;
+      notifyListeners();
+    }
+  }
+
+  /// Dijalankan tepat setelah akun dibuat, karena unggahan berkas memakai
+  /// multipart sedangkan registrasi mengirim JSON.
+  Future<bool> uploadKtp(XFile ktp, XFile selfie) async {
+    _error = null;
+    _submitting = true;
+    notifyListeners();
+
+    try {
+      _user = await _service.uploadKtp(ktp, selfie);
       return true;
     } on ApiException catch (error) {
       _error = error.message;

@@ -11,6 +11,13 @@ class User {
     this.phoneNumber,
     this.avatarUrl,
     this.createdAt,
+    this.gender,
+    this.occupation,
+    this.emergencyContactName,
+    this.emergencyContactRelation,
+    this.emergencyContactPhone,
+    this.ktpUrl,
+    this.ktpSelfieUrl,
   });
 
   final String id;
@@ -21,6 +28,16 @@ class User {
   final String? phoneNumber;
   final String? avatarUrl;
   final DateTime? createdAt;
+  final String? gender;
+  final String? occupation;
+  final String? emergencyContactName;
+  final String? emergencyContactRelation;
+  final String? emergencyContactPhone;
+  final String? ktpUrl;
+  final String? ktpSelfieUrl;
+
+  /// True bila dokumen verifikasi sudah lengkap diunggah.
+  bool get hasKtp => (ktpUrl ?? '').isNotEmpty && (ktpSelfieUrl ?? '').isNotEmpty;
 
   bool get isTenant => role == 'tenant';
   bool get isOwner => role == 'owner';
@@ -55,6 +72,13 @@ class User {
       phoneNumber: asString(json['phone_number']),
       avatarUrl: asString(json['avatar_url']),
       createdAt: DateTime.tryParse(asString(json['created_at']) ?? ''),
+      gender: asString(json['gender']),
+      occupation: asString(json['occupation']),
+      emergencyContactName: asString(json['emergency_contact_name']),
+      emergencyContactRelation: asString(json['emergency_contact_relation']),
+      emergencyContactPhone: asString(json['emergency_contact_phone']),
+      ktpUrl: asString(json['ktp_url']),
+      ktpSelfieUrl: asString(json['ktp_selfie_url']),
     );
   }
 
