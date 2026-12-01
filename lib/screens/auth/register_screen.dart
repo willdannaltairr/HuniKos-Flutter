@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/i18n.dart';
@@ -8,15 +9,17 @@ import '../../core/theme.dart';
 import '../../core/validators.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/feedback.dart';
+import '../../widgets/image_picker_field.dart';
 import 'auth_field.dart';
 import 'auth_shell.dart';
-import 'register_identity_step.dart';
+import 'register_choice_row.dart';
 
-/// Pendaftaran dua tahap: data akun lebih dulu, lalu identitas dan foto KTP.
+/// Pendaftaran bertahap.
 ///
-/// Akun baru dibuat setelah tahap kedua diisi, supaya data identitas ikut
-/// terkirim dalam satu request registrasi. Foto KTP menyusul lewat request
-/// multipart karena berkas tidak bisa dikirim sebagai JSON.
+/// Satu halaman memuat paling banyak empat isian, lalu tombol berubah menjadi
+/// "Lanjut" sampai halaman terakhir yang berisi tombol "Daftar". Akun baru
+/// dibuat di halaman terakhir supaya seluruh data terkirim dalam satu request;
+/// foto KTP menyusul lewat request multipart.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -25,20 +28,34 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _formKey = GlobalKey<FormState>();
+  final _pageKey = GlobalKey<FormState>();
+
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController(text: '+62');
   final _password = TextEditingController();
+  final _emergencyName = TextEditingController();
+  final _emergencyRelation = TextEditingController();
+  final _emergencyPhone = TextEditingController(text: '+62');
+
   bool _obscure = true;
   String _role = 'tenant';
-  bool _stepTwo = false;
+  int _page = 0;
 
-  /// Isian identitas terakhir, supaya tidak perlu diulang saat pengguna
-  /// kembali ke tahap satu karena email sudah terpakai.
-  RegisterIdentityValue? _identity;
+  String? _gender;
+  String? _occupation;
+  XFile? _ktp;
+  XFile? _selfie;
+
+  String? _choiceError;
+  String? _photoError;
 
   bool get _isTenant => _role == 'tenant';
+
+  /// Penyewa mengisi tiga halaman, pemilik dua: data akun lalu foto KTP.
+  int get _pages => _isTenant ? 3 : 2;
+
+  bool get _isLastPage => _page == _pages - 1;
 
   @override
   void dispose() {
@@ -46,44 +63,81 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _email.dispose();
     _phone.dispose();
     _password.dispose();
+    _emergencyName.dispose();
+    _emergencyRelation.dispose();
+    _emergencyPhone.dispose();
     super.dispose();
   }
 
-  /// Tahap pertama hanya memeriksa isian lalu pindah ke tahap identitas;
-  /// akun baru dibuat setelah tahap kedua lengkap.
-  Future<void> _toIdentity() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() => _stepTwo = true);
+  /// Hanya isi halaman yang sedang tampil yang diperiksa, supaya pesan tidak
+  /// muncul untuk kolom yang belum dibuka.
+  bool _validatePage() {
+    final formValid = _pageKey.currentState?.validate() ?? true;
+
+    String? choiceError;
+    if (_page == 1 && _isTenant) {
+      if (_gender == null) {
+        choiceError = I18n.t('auth.genderRequired');
+      } else if (_occupation == null) {
+        choiceError = I18n.t('auth.occupationRequired');
+      }
+    }
+
+    String? photoError;
+    if (_isLastPage && (_ktp == null || _selfie == null)) {
+      photoError = I18n.t('auth.ktpRequired');
+    }
+
+    setState(() {
+      _choiceError = choiceError;
+      _photoError = photoError;
+    });
+    return formValid && choiceError == null && photoError == null;
   }
 
-  Future<void> _finish(RegisterIdentityValue identity) async {
-    final auth = context.read<AuthProvider>();
-    _identity = identity;
+  Future<void> _next() async {
+    if (!_validatePage()) return;
+    if (!_isLastPage) {
+      setState(() => _page++);
+      return;
+    }
+    await _submit();
+  }
 
-    // Akun baru dibuat di sini, bukan di tahap pertama, supaya data identitas
-    // ikut terkirim dalam satu request registrasi.
+  void _back() {
+    if (_page == 0) return;
+    setState(() {
+      _page--;
+      _choiceError = null;
+      _photoError = null;
+    });
+  }
+
+  Future<void> _submit() async {
+    final auth = context.read<AuthProvider>();
+
     final registered = await auth.register(
       fullName: _name.text.trim(),
       email: _email.text.trim(),
       password: _password.text,
       role: _role,
       phoneNumber: _phone.text.trim(),
-      gender: identity.gender,
-      occupation: identity.occupation,
-      emergencyContactName: identity.emergencyName,
-      emergencyContactRelation: identity.emergencyRelation,
-      emergencyContactPhone: identity.emergencyPhone,
+      gender: _gender,
+      occupation: _occupation,
+      emergencyContactName: _isTenant ? _emergencyName.text.trim() : null,
+      emergencyContactRelation: _isTenant ? _emergencyRelation.text.trim() : null,
+      emergencyContactPhone: _isTenant ? _emergencyPhone.text.trim() : null,
     );
 
     if (!mounted) return;
     if (!registered) {
-      // Gagal membuat akun berarti kembali ke tahap pertama; pesan server
-      // ditampilkan di bawah field yang bersangkutan.
-      setState(() => _stepTwo = false);
+      // Gagal membuat akun berarti kembali ke halaman pertama; pesan server
+      // tampil di bawah field yang bersangkutan.
+      setState(() => _page = 0);
       return;
     }
 
-    final uploaded = await auth.uploadKtp(identity.ktp, identity.selfie);
+    final uploaded = await auth.uploadKtp(_ktp!, _selfie!);
     if (!mounted) return;
 
     if (uploaded) {
@@ -99,6 +153,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final errors = auth.fieldErrors;
 
     return AuthShell(
       title: I18n.t('auth.registerTitle'),
@@ -109,156 +164,279 @@ class _RegisterScreenState extends State<RegisterScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AuthTabs(isRegister: true),
-          const SizedBox(height: 12),
-          if (_stepTwo)
-            RegisterIdentity(
-              isTenant: _isTenant,
-              submitting: auth.isSubmitting,
-              serverErrors: auth.fieldErrors,
-              onSubmit: _finish,
-              initial: _identity,
-              onBack: () => setState(() => _stepTwo = false),
-            )
-          else
-            _AccountForm(
-              formKey: _formKey,
-              name: _name,
-              email: _email,
-              phone: _phone,
-              password: _password,
-              obscure: _obscure,
-              role: _role,
-              submitting: auth.isSubmitting,
-              serverErrors: auth.fieldErrors,
-              generalError: auth.fieldErrors.isEmpty ? auth.error : null,
-              onToggleObscure: () => setState(() => _obscure = !_obscure),
-              onRoleChanged: (value) => setState(() => _role = value),
-              onNext: _toIdentity,
+          const SizedBox(height: 14),
+          _StepHeader(page: _page, total: _pages),
+          const SizedBox(height: 14),
+          Form(
+            key: _pageKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _pageFields(auth, errors),
             ),
+          ),
+          if (errors.isEmpty && auth.error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              auth.error!,
+              style: AppFonts.label(12, weight: FontWeight.w600, color: AppColors.dangerText),
+            ),
+          ],
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              if (_page > 0) ...[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: auth.isSubmitting ? null : _back,
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                    child: Text(I18n.t('auth.backStep')),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  onPressed: auth.isSubmitting ? null : _next,
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  child: auth.isSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                        )
+                      : Text(
+                          _isLastPage ? I18n.t('auth.tabRegister') : I18n.t('auth.next'),
+                        ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  /// Isi halaman aktif. Jumlah isian tiap halaman dijaga maksimal empat.
+  List<Widget> _pageFields(AuthProvider auth, Map<String, String> errors) {
+    if (_page == 0) return _accountFields(auth, errors);
+    if (_isTenant && _page == 1) return _identityFields(auth, errors);
+    return _photoFields(auth, errors);
+  }
+
+  List<Widget> _accountFields(AuthProvider auth, Map<String, String> errors) {
+    return [
+      _RoleSelector(
+        value: _role,
+        onChanged: (value) => setState(() => _role = value),
+      ),
+      if (errors['role'] != null) ...[
+        const SizedBox(height: 5),
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Text(
+            errors['role']!,
+            style: AppFonts.label(11, weight: FontWeight.w600, color: AppColors.dangerText),
+          ),
+        ),
+      ],
+      const SizedBox(height: 10),
+      AuthField(
+        controller: _name,
+        label: I18n.t('auth.fullName'),
+        hint: I18n.t('auth.nameHint'),
+        icon: Icons.person_outline,
+        validator: Validators.fullName,
+        serverError: errors['full_name'],
+        enabled: !auth.isSubmitting,
+        textInputAction: TextInputAction.next,
+      ),
+      const SizedBox(height: 8),
+      AuthField(
+        controller: _email,
+        label: I18n.t('auth.email'),
+        hint: 'nama@email.com',
+        icon: Icons.mail_outline,
+        keyboardType: TextInputType.emailAddress,
+        validator: Validators.email,
+        serverError: errors['email'],
+        enabled: !auth.isSubmitting,
+        textInputAction: TextInputAction.next,
+      ),
+      const SizedBox(height: 8),
+      AuthField(
+        controller: _phone,
+        label: I18n.t('auth.phone'),
+        hint: '+6281234567890',
+        icon: Icons.phone_outlined,
+        keyboardType: TextInputType.phone,
+        maxLength: 15,
+        validator: Validators.phoneNumberRequired,
+        serverError: errors['phone_number'],
+        enabled: !auth.isSubmitting,
+      ),
+      const SizedBox(height: 8),
+      AuthField(
+        controller: _password,
+        label: I18n.t('auth.password'),
+        hint: I18n.t('auth.passwordLongHint'),
+        icon: Icons.lock_outline,
+        obscureText: _obscure,
+        onToggleObscure: () => setState(() => _obscure = !_obscure),
+        validator: Validators.password,
+        serverError: errors['password'],
+        enabled: !auth.isSubmitting,
+        textInputAction: TextInputAction.done,
+        onSubmitted: _next,
+      ),
+    ];
+  }
+
+  List<Widget> _identityFields(AuthProvider auth, Map<String, String> errors) {
+    final enabled = !auth.isSubmitting;
+    return [
+      ChoiceRow(
+        label: I18n.t('auth.gender'),
+        value: _gender,
+        error: _choiceError != null && _gender == null ? _choiceError : errors['gender'],
+        enabled: enabled,
+        options: [
+          ('pria', I18n.t('auth.genderMale')),
+          ('wanita', I18n.t('auth.genderFemale')),
+        ],
+        onChanged: (value) => setState(() {
+          _gender = value;
+          _choiceError = null;
+        }),
+      ),
+      const SizedBox(height: 12),
+      ChoiceRow(
+        label: I18n.t('auth.occupation'),
+        value: _occupation,
+        error: _choiceError != null && _gender != null ? _choiceError : errors['occupation'],
+        enabled: enabled,
+        options: [
+          ('mahasiswa', I18n.t('auth.occupationStudent')),
+          ('karyawan', I18n.t('auth.occupationEmployee')),
+          ('wirausaha', I18n.t('auth.occupationEntrepreneur')),
+        ],
+        onChanged: (value) => setState(() {
+          _occupation = value;
+          _choiceError = null;
+        }),
+      ),
+      const SizedBox(height: 16),
+      Text(I18n.t('auth.emergencyTitle'), style: AppFonts.title(14, weight: FontWeight.w700)),
+      const SizedBox(height: 8),
+      AuthField(
+        controller: _emergencyName,
+        label: I18n.t('auth.emergencyName'),
+        icon: Icons.family_restroom_outlined,
+        validator: (value) =>
+            Validators.textLength(value, I18n.t('auth.emergencyName'), min: 2, max: 100),
+        serverError: errors['emergency_contact_name'],
+        enabled: enabled,
+        textInputAction: TextInputAction.next,
+      ),
+      const SizedBox(height: 8),
+      AuthField(
+        controller: _emergencyRelation,
+        label: I18n.t('auth.emergencyRelation'),
+        hint: I18n.t('auth.emergencyRelationHint'),
+        icon: Icons.people_outline,
+        validator: (value) =>
+            Validators.textLength(value, I18n.t('auth.emergencyRelation'), min: 2, max: 50),
+        serverError: errors['emergency_contact_relation'],
+        enabled: enabled,
+        textInputAction: TextInputAction.done,
+      ),
+    ];
+  }
+
+  List<Widget> _photoFields(AuthProvider auth, Map<String, String> errors) {
+    final enabled = !auth.isSubmitting;
+    return [
+      if (_isTenant) ...[
+        AuthField(
+          controller: _emergencyPhone,
+          label: I18n.t('auth.emergencyPhone'),
+          hint: '+6281234567890',
+          icon: Icons.phone_in_talk_outlined,
+          keyboardType: TextInputType.phone,
+          maxLength: 15,
+          validator: Validators.phoneNumberRequired,
+          serverError: errors['emergency_contact_phone'],
+          enabled: enabled,
+        ),
+        const SizedBox(height: 16),
+      ],
+      Text(I18n.t('auth.ktpTitle'), style: AppFonts.title(14, weight: FontWeight.w700)),
+      const SizedBox(height: 2),
+      Text(I18n.t('auth.ktpHint'), style: AppFonts.label(11.5, color: AppColors.textSecondary)),
+      const SizedBox(height: 8),
+      ImagePickerField(
+        label: I18n.t('auth.ktpPhoto'),
+        enabled: enabled,
+        onPicked: (files) => setState(() {
+          _ktp = files.isEmpty ? null : files.first;
+          _photoError = null;
+        }),
+      ),
+      const SizedBox(height: 10),
+      ImagePickerField(
+        label: I18n.t('auth.ktpSelfie'),
+        enabled: enabled,
+        onPicked: (files) => setState(() {
+          _selfie = files.isEmpty ? null : files.first;
+          _photoError = null;
+        }),
+      ),
+      if (_photoError != null) ...[
+        const SizedBox(height: 6),
+        Text(
+          _photoError!,
+          style: AppFonts.label(11, weight: FontWeight.w600, color: AppColors.dangerText),
+        ),
+      ],
+    ];
+  }
 }
 
-/// Tahap pertama: data akun dasar.
-class _AccountForm extends StatelessWidget {
-  const _AccountForm({
-    required this.formKey,
-    required this.name,
-    required this.email,
-    required this.phone,
-    required this.password,
-    required this.obscure,
-    required this.role,
-    required this.submitting,
-    required this.serverErrors,
-    required this.onToggleObscure,
-    required this.onRoleChanged,
-    required this.onNext,
-    this.generalError,
-  });
+/// Penanda halaman: teks "Langkah X dari Y" dan batang kemajuan.
+class _StepHeader extends StatelessWidget {
+  const _StepHeader({required this.page, required this.total});
 
-  final GlobalKey<FormState> formKey;
-  final TextEditingController name;
-  final TextEditingController email;
-  final TextEditingController phone;
-  final TextEditingController password;
-  final bool obscure;
-  final String role;
-  final bool submitting;
-  final Map<String, String> serverErrors;
-  final String? generalError;
-  final VoidCallback onToggleObscure;
-  final ValueChanged<String> onRoleChanged;
-  final VoidCallback onNext;
+  final int page;
+  final int total;
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: formKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _RoleSelector(
-            value: role,
-            onChanged: onRoleChanged,
-          ),
-          if (serverErrors['role'] != null) ...[
-            const SizedBox(height: 5),
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Text(
-                serverErrors['role']!,
-                style: AppFonts.label(11, weight: FontWeight.w600, color: AppColors.dangerText),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            for (var index = 0; index < total; index++) ...[
+              Expanded(
+                child: Container(
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: index <= page ? AppColors.ink : AppColors.border,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
               ),
-            ),
+              if (index != total - 1) const SizedBox(width: 6),
+            ],
           ],
-          const SizedBox(height: 10),
-          AuthField(
-            controller: name,
-            label: I18n.t('auth.fullName'),
-            hint: I18n.t('auth.nameHint'),
-            icon: Icons.person_outline,
-            validator: Validators.fullName,
-            serverError: serverErrors['full_name'],
-            enabled: !submitting,
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 8),
-          AuthField(
-            controller: email,
-            label: I18n.t('auth.email'),
-            hint: 'nama@email.com',
-            icon: Icons.mail_outline,
-            keyboardType: TextInputType.emailAddress,
-            validator: Validators.email,
-            serverError: serverErrors['email'],
-            enabled: !submitting,
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 8),
-          AuthField(
-            controller: phone,
-            label: I18n.t('auth.phone'),
-            hint: '+6281234567890',
-            icon: Icons.phone_outlined,
-            keyboardType: TextInputType.phone,
-            maxLength: 15,
-            validator: Validators.phoneNumberRequired,
-            serverError: serverErrors['phone_number'],
-            enabled: !submitting,
-          ),
-          const SizedBox(height: 8),
-          AuthField(
-            controller: password,
-            label: I18n.t('auth.password'),
-            hint: I18n.t('auth.passwordLongHint'),
-            icon: Icons.lock_outline,
-            obscureText: obscure,
-            onToggleObscure: onToggleObscure,
-            validator: Validators.password,
-            serverError: serverErrors['password'],
-            enabled: !submitting,
-            textInputAction: TextInputAction.done,
-            onSubmitted: onNext,
-          ),
-          if (generalError != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              generalError!,
-              style: AppFonts.label(12, weight: FontWeight.w600, color: AppColors.dangerText),
-            ),
-          ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: submitting ? null : onNext,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            child: Text(I18n.t('auth.next')),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          I18n.t('auth.stepOf', {'current': '${page + 1}', 'total': '$total'}),
+          style: AppFonts.label(11, weight: FontWeight.w600, color: AppColors.textSecondary),
+        ),
+      ],
     );
   }
 }
