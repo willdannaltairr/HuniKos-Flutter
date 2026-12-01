@@ -56,6 +56,14 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         showSuccess(context, 'Pembayaran berhasil, menunggu konfirmasi sistem');
       } else if (hasil == PaymentOutcome.pending) {
         showSuccess(context, 'Pembayaran belum selesai. Kamu bisa melanjutkannya nanti.');
+      } else {
+        // Tanpa cabang ini, kegagalan membuka browser hanya diam: pengguna
+        // tidak tahu apa-apa karena tidak ada error yang dilempar.
+        showError(
+          context,
+          'Halaman pembayaran tidak bisa dibuka. Periksa apakah aplikasi '
+          'browser tersedia, lalu coba lagi.',
+        );
       }
 
       // Status asli tetap diambil dari backend, bukan dari hasil di perangkat.
